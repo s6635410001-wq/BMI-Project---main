@@ -1,0 +1,1187 @@
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary-color: #ff5500;
+    --dark-accent: #200404;
+    --nav-bg-dark: #200404;
+    --nav-bg-light: #200404;
+    --secondary-color: #ff5500;
+    --text-dark: #2c2c2c;
+    --text-light: #6c757d;
+    --bg-light: #f4f6f8;
+    --bg-white: #ffffff;
+    --border-color: #e9ecef;
+    --shadow-sm: 0 4px 12px rgba(32, 4, 4, 0.08);
+    --shadow-md: 0 10px 30px rgba(32, 4, 4, 0.15);
+    --radius-md: 12px;
+}
+
+body {
+    font-family: 'Prompt', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--text-dark);
+    background-color: var(--bg-light);
+    line-height: 1.6;
+}
+
+/* --- Header & Navigation ปรับปรุงใหม่ --- */
+.header {
+    background-color: var(--bg-white);
+    box-shadow: var(--shadow-sm);
+    /* ปรับเงาให้จางลงดูแพงขึ้น */
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+/* บรรทัดบน: จัดวางโลโก้และปุ่ม */
+.nav-top {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.5rem 2.5rem;
+    /* เพิ่มความสูง */
+    display: flex;
+    justify-content: space-between;
+    /* ดันโลโก้ไปซ้ายสุด และปุ่มไปขวาสุด */
+    align-items: center;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--primary-color);
+}
+
+.logo img {
+    width: 60px;
+    height: 60px;
+}
+
+/* จัดกลุ่มปุ่มให้อยู่ขวาบน */
+.auth-buttons {
+    display: flex;
+    gap: 1rem;
+}
+
+.btn-login,
+.btn-register {
+    padding: 0.7rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: 0.3s;
+}
+
+.btn-login {
+    color: var(--primary-color);
+    border: 2px solid var(--primary-color);
+}
+
+.btn-login:hover {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.btn-register {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.btn-register:hover {
+    background-color: var(--dark-accent);
+    transform: translateY(-1px);
+    /* เพิ่มลูกเล่นตอน hover */
+}
+
+/* บรรทัดล่าง: แถบเมนูฟังก์ชัน */
+.nav-bottom {
+    border-top: 1px solid var(--border-color);
+    /* เพิ่มเส้นคั่นให้ดูเป็นสัดส่วน */
+    background-color: #f9f9f9;
+    /* ใส่สีพื้นหลังอ่อนๆ ให้เมนูดูแยกส่วนชัดเจน */
+}
+
+.nav-menu {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    /* จัดเมนูไว้ตรงกลางบรรทัดล่าง */
+    list-style: none;
+    gap: 2rem;
+    padding: 1.2rem 2rem;
+}
+
+.nav-menu a {
+    text-decoration: none;
+    color: var(--text-light);
+    font-weight: 500;
+    font-size: 1.05rem;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    transition: all 0.3s;
+}
+
+.nav-menu a:hover {
+    color: var(--dark-accent);
+    background-color: #f0f0f0;
+}
+
+.nav-menu a.active {
+    color: white;
+    background-color: var(--primary-color);
+    font-weight: 600;
+}
+
+.auth-buttons {
+    display: flex;
+    gap: 0.8rem;
+}
+
+.btn-login,
+.btn-register {
+    padding: 0.4rem 1.2rem;
+    font-size: 0.9rem;
+}
+
+.btn-login {
+    color: var(--primary-color);
+    border: 2px solid var(--primary-color);
+}
+
+.btn-login:hover {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.btn-register {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.btn-register:hover {
+    background-color: var(--dark-accent);
+}
+
+/* ส่วนฮีโร่แบนเนอร์และภาพสไลด์ (Hero Section Carousel) */
+.hero {
+    position: relative;
+    color: white;
+    min-height: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.hero-slides {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.hero .slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.8s ease-in-out;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    z-index: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.hero .slide.active {
+    opacity: 1;
+    z-index: 1;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 0 2rem;
+    max-width: 800px;
+}
+
+.hero-content h1 {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.hero-content p {
+    font-size: 1.4rem;
+    margin-bottom: 1.5rem;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.hero-contact {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+}
+
+.hero-contact p {
+    font-size: 1rem;
+}
+
+.hero-slider {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 1rem;
+}
+
+.slider-btn {
+    background-color: rgba(255, 255, 255, 0.3);
+    border: 2px solid white;
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2rem;
+    transition: all 0.3s;
+}
+
+.slider-btn:hover {
+    background-color: rgba(255, 255, 255, 0.5);
+}
+
+/* ส่วนแสดงหมวดหมู่อาหาร (Food Categories) */
+.food-categories {
+    max-width: 1200px;
+    margin: 4rem auto;
+    padding: 0 2rem;
+}
+
+.food-categories h2 {
+    text-align: center;
+    margin-bottom: 3rem;
+    font-size: 2rem;
+}
+
+.categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+}
+
+.category-card {
+    background-color: var(--bg-white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: 2rem;
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.category-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+}
+
+.category-card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 5px;
+    margin-bottom: 1rem;
+}
+
+.category-card h3 {
+    color: var(--text-dark);
+    font-size: 1.3rem;
+}
+
+/* ส่วนเครื่องมือคำนวณแคลอรี่ (Calculator Section) */
+.calculator-section {
+    background-color: #fffaf5;
+    /* Soft warm background to break the white */
+    padding: 4rem 2rem;
+    margin: 4rem 0;
+    border-top: 1px solid #ff5500;
+    border-bottom: 1px solid #ff5500;
+}
+
+.calculator-section h2 {
+    text-align: center;
+    margin-bottom: 3rem;
+    font-size: 2rem;
+    position: relative;
+    display: inline-block;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.calculator-section h2::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 4px;
+    background: var(--primary-color);
+    margin: 10px auto 0;
+    border-radius: 2px;
+}
+
+.calculator-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+}
+
+.calculator-card {
+    background-color: var(--bg-white);
+    border-radius: var(--radius-md);
+    padding: 2rem;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    border-top: 4px solid var(--primary-color);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.calculator-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+}
+
+.calculator-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 5px;
+    margin-bottom: 1rem;
+}
+
+.calculator-card h3 {
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    color: var(--text-dark);
+}
+
+.calculator-card p {
+    color: var(--text-light);
+    margin-bottom: 1.5rem;
+}
+
+.btn-start {
+    display: inline-block;
+    background-color: var(--secondary-color);
+    color: white;
+    padding: 0.8rem 2rem;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.btn-start:hover {
+    background-color: var(--dark-accent);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+/* ส่วนแสดงรายการอาหารยอดนิยม (Popular Items) */
+.popular-items {
+    max-width: 1200px;
+    margin: 4rem auto;
+    padding: 0 2rem;
+}
+
+.popular-items h2 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    font-size: 1.8rem;
+    border-left: 5px solid var(--primary-color);
+    padding-left: 15px;
+}
+
+.view-all {
+    font-size: 0.9rem;
+    color: var(--primary-color);
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+}
+
+.item-card {
+    background-color: var(--bg-white);
+    border: 2px dashed var(--border-color);
+    border-radius: 8px;
+    padding: 1.5rem;
+    position: relative;
+}
+
+.category-badge {
+    display: inline-block;
+    background-color: var(--secondary-color);
+    color: white;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    margin-bottom: 0.5rem;
+}
+
+.item-card h4 {
+    margin: 0.5rem 0;
+    color: var(--text-dark);
+}
+
+.item-card p {
+    color: var(--text-light);
+    font-size: 0.9rem;
+}
+
+/* ส่วนโปรโมทการติดต่อผ่าน LINE (LINE Section) */
+.line-section {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--dark-accent) 100%);
+    color: white;
+    padding: 4rem 2rem;
+    text-align: center;
+}
+
+.line-section h2 {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+.line-section p {
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+}
+
+.btn-line {
+    display: inline-block;
+    background-color: white;
+    color: var(--primary-color);
+    padding: 0.8rem 2rem;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.btn-line:hover {
+    background-color: #f0f0f0;
+}
+
+/* ส่วนแสดงบทความสุขภาพ (Articles Section) */
+.articles-section {
+    max-width: 1200px;
+    margin: 4rem auto;
+    padding: 0 2rem;
+}
+
+.articles-section h2 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    font-size: 1.8rem;
+    border-left: 5px solid var(--primary-color);
+    padding-left: 15px;
+}
+
+.articles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.article-card,
+.articles-section .blog-card {
+    background-color: var(--bg-white);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s;
+}
+
+.article-card:hover,
+.articles-section .blog-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+}
+
+.article-card img,
+.articles-section .blog-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    background-color: var(--bg-light);
+}
+
+.article-card h3,
+.articles-section .blog-card h3 {
+    padding: 0;
+    color: var(--text-dark);
+    margin-bottom: 0.8rem;
+    font-size: 1.2rem;
+    line-height: 1.4;
+}
+
+.article-card p,
+.articles-section .blog-excerpt {
+    padding: 0;
+    color: var(--text-light);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+}
+
+.btn-read-more {
+    display: inline-block;
+    margin: 1rem 1.5rem;
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.btn-read-more:hover {
+    color: var(--dark-accent);
+    text-decoration: underline;
+}
+
+.articles-section .blog-content {
+    padding: 1.5rem;
+}
+
+.articles-section .blog-category {
+    display: inline-block;
+    background-color: var(--primary-color);
+    color: white;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.articles-section .blog-date {
+    color: var(--text-light);
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+}
+
+.articles-section .blog-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.articles-section .blog-author {
+    font-size: 0.85rem;
+    color: var(--text-light);
+}
+
+.articles-section .read-more-btn {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.articles-section .read-more-btn:hover {
+    color: #200404;
+    text-decoration: underline;
+}
+
+/* ===== ป๊อปอัปหน้าต่างบทความ Modal (ใช้ในหน้า blog.php และ index.php) ===== */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: 5% auto;
+    padding: 2rem 3rem;
+    border: 1px solid #888;
+    width: 80%;
+    max-width: 800px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    position: relative;
+    animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.close-modal {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.close-modal:hover,
+.close-modal:focus {
+    color: var(--primary-color);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.modal-body img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin: 1.5rem 0;
+}
+
+.modal-body h2 {
+    color: var(--text-dark);
+    margin-bottom: 1rem;
+    font-size: 2rem;
+}
+
+.modal-meta {
+    color: var(--text-light);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modal-badge {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    margin-right: 10px;
+    display: inline-block;
+}
+
+.modal-text {
+    line-height: 1.8;
+    color: var(--text-dark);
+    font-size: 1.1rem;
+}
+
+.modal-text h4 {
+    margin-top: 1.5rem;
+    color: var(--primary-color);
+}
+
+.modal-text ul {
+    margin-left: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.modal-actions {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: flex-end;
+}
+
+.modal-readmore {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.modal-readmore:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .modal-content {
+        width: 92%;
+        padding: 1.5rem 1.25rem;
+    }
+
+    .modal-body h2 {
+        font-size: 1.4rem;
+    }
+
+    .modal-text {
+        font-size: 1rem;
+    }
+}
+
+/* ส่วนท้ายเว็บไซต์ (Footer) */
+.footer {
+    background-color: var(--dark-accent);
+    color: white;
+    padding: 3rem 2rem 1rem;
+    margin-top: 4rem;
+}
+
+.footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.footer-section h4 {
+    margin-bottom: 1rem;
+    color: #ecf0f1;
+}
+
+.footer-section p {
+    color: #bdc3c7;
+    margin-bottom: 0.5rem;
+}
+
+.footer-section ul {
+    list-style: none;
+}
+
+.footer-section a {
+    color: #bdc3c7;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.footer-section a:hover {
+    color: white;
+}
+
+.footer-bottom {
+    text-align: center;
+    padding-top: 2rem;
+    border-top: 1px solid #000000;
+    color: #ffffff;
+}
+
+.footer-bottom p {
+    margin: 0.5rem 0;
+    font-size: 0.9rem;
+}
+
+/* การตั้งค่าการแสดงผลแบบ Responsive (รองรับหน้าจอหลายขนาด) */
+/* สำหรับหน้าจอมือถือ หรือหน้าจอขนาดเล็ก */
+@media (max-width: 768px) {
+    .nav-top {
+        padding: 0.8rem 1rem;
+    }
+
+    .logo {
+        font-size: 1.4rem;
+    }
+
+    .logo img {
+        width: 35px;
+        height: 35px;
+    }
+
+    .nav-menu {
+        gap: 1.2rem;
+        font-size: 1.05rem;
+        overflow-x: auto;
+        /* ป้องกันเมนูเบียดกันในมือถือ */
+        white-space: nowrap;
+        justify-content: flex-start;
+        padding: 0.8rem 1rem;
+    }
+}
+
+.nav-menu li {
+    margin: 0;
+}
+
+.nav-menu a {
+    padding: 0.2rem 0.25rem;
+    font-size: 0.6rem;
+    white-space: nowrap;
+}
+
+.auth-buttons {
+    flex-direction: row;
+    gap: 0.3rem;
+    font-size: 0.6rem;
+}
+
+.btn-login,
+.btn-register {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.6rem;
+    white-space: nowrap;
+}
+
+.hero {
+    padding: 2rem 1rem;
+    min-height: 300px;
+}
+
+.hero-content h1 {
+    font-size: 1.5rem;
+}
+
+.hero-content p {
+    font-size: 0.95rem;
+}
+
+.hero-contact {
+    gap: 1rem;
+}
+
+.food-categories,
+.popular-items,
+.articles-section {
+    padding: 0 1rem;
+    margin: 2rem auto;
+}
+
+.food-categories h2,
+.popular-items h2,
+.articles-section h2,
+.calculator-section h2 {
+    font-size: 1.3rem;
+    margin-bottom: 1.5rem;
+}
+
+.categories-grid,
+.calculator-grid,
+.items-grid,
+.articles-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+.category-card,
+.calculator-card,
+.item-card,
+.article-card {
+    padding: 1rem;
+}
+
+.calculator-section {
+    padding: 2rem 1rem;
+}
+
+.footer-content {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+}
+
+
+/* Tablet Devices (480px - 768px) */
+@media (min-width: 481px) and (max-width: 768px) {
+    .nav-container {
+        padding: 0 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
+
+    .nav-menu {
+        width: 100%;
+        justify-content: center;
+        margin-top: 10px;
+    }
+
+    .hero-content h1 {
+        font-size: 2rem;
+    }
+
+    .hero-content p {
+        font-size: 1rem;
+    }
+
+    .hero-contact {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .auth-buttons {
+        text-align: right;
+        width: 100%;
+        /* มั่นใจว่า div กว้างเต็มพื้นที่ */
+        margin-left: auto;
+        display: flex;
+        gap: 1rem;
+    }
+
+    /* แถม: เพิ่มระยะห่างระหว่างปุ่มเล็กน้อย */
+    .auth-buttons a {
+        margin-left: 10px;
+        text-decoration: none;
+    }
+
+    .popular-items h2,
+    .articles-section h2 {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .categories-grid,
+    .calculator-grid,
+    .items-grid,
+    .articles-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .footer-content {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Medium Devices (769px - 1024px) */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .nav-container {
+        padding: 0 1.5rem;
+    }
+
+    .nav-menu {
+        gap: 1.5rem;
+    }
+
+    .categories-grid,
+    .calculator-grid,
+    .items-grid,
+    .articles-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .footer-content {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* Large Devices (1025px and up) */
+@media (min-width: 1025px) {
+    .nav-container {
+        padding: 0 2rem;
+    }
+
+    .categories-grid,
+    .calculator-grid,
+    .items-grid,
+    .articles-grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+
+    .footer-content {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+}
+
+/* Extra Large Devices (1200px and up) */
+@media (min-width: 1200px) {
+
+    .nav-container,
+    .food-categories,
+    .calculator-grid,
+    .popular-items,
+    .articles-section {
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+.btn-edit {
+    background-color: #4CAF50;
+    color: white;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+}
+
+/* FORCE NAVBAR BIG SIZE */
+.nav-top {
+    padding: 2rem 3rem !important;
+}
+
+.logo img {
+    width: 70px !important;
+    height: 70px !important;
+}
+
+.logo {
+    font-size: 2rem !important;
+}
+
+.nav-menu {
+    padding: 1.5rem 2rem !important;
+}
+
+.nav-menu a {
+    font-size: 1.2rem !important;
+}
+
+.btn-login,
+.btn-register {
+    padding: 0.8rem 1.8rem !important;
+    font-size: 1rem !important;
+}
+
+/* ===== FIX NAVBAR LAYOUT ===== */
+.nav-container {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap;
+}
+
+/* เมนูลงบรรทัดล่าง */
+.nav-menu {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+    margin-top: 10px;
+}
+
+/* ปุ่มไปขวาบน */
+.auth-buttons {
+    margin-left: auto !important;
+    display: flex;
+    gap: 1rem;
+}
+
+/* ===== Mobile: จัดปุ่มให้อยู่กึ่งกลาง ===== 
+@media (max-width: 768px) {
+    .auth-buttons {
+        width: 100%;
+        justify-content: center !important;
+        margin-top: 10px;
+    }
+
+    .nav-container {
+        flex-direction: column;
+        align-items: center;
+    }
+}*/
+
+/* ===== ปรับขนาด header สำหรับมือถือ ===== */
+@media (max-width: 768px) {
+
+    /* ลดความสูง header */
+    .nav-container {
+        display: flex;
+        flex-direction: row !important;
+        /* บังคับให้อยู่แถวเดียว */
+        justify-content: space-between;
+        align-items: center;
+        padding-left: 10px !important;
+        /* ดันออกจากขอบ */
+        padding-right: 10px !important;
+        padding-top: 10px !important;
+        /* ดันลงจากขอบบน */
+        padding-bottom: 8px;
+        gap: 1rem;
+        padding: 0.5rem 10px;
+    }
+
+    /* ลดขนาดโลโก้ */
+    .logo img {
+        width: 45px !important;
+        height: 45px !important;
+        margin-top: 0.5px;
+        /* กันโลโก้ชิดบน */
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.5rem !important;
+        /* ลดจากเดิม */
+    }
+
+    /* ลดขนาดปุ่ม */
+    .btn-login,
+    .btn-register {
+        padding: 6px 10px !important;
+        font-size: 0.8rem !important;
+    }
+
+    /* ลดระยะห่าง */
+    .auth-buttons {
+        display: flex;
+        justify-content: flex-end !important;
+        /* ไปขวา */
+        gap: 0.5rem;
+    }
+
+    /* ให้เมนูลงไปข้างล่างเหมือนเดิม
+    .nav-menu {
+        width: 100%;
+        margin-top: 8px;
+        justify-content: flex-start;
+        display: flex;
+        gap: 16rem;
+        padding: 0.5rem 10px;
+        scroll-behavior: smooth;
+        overflow-x: auto;
+        padding-left: 10px;
+        white-space: nowrap;
+    } */
+
+    .nav-menu {
+        display: flex;
+        overflow-x: auto;
+        white-space: nowrap;
+        justify-content: center !important;
+        padding-left: 10px;
+        gap: 12px;
+    }
+
+    .nav-menu a {
+        font-size: 0.8rem !important;
+    }
+
+}

@@ -1,0 +1,353 @@
+/* Nutrition Section */
+.nutrition-section {
+    min-height: 100vh;
+    background-color: var(--bg-light);
+    padding: 3rem 2rem;
+}
+
+.nutrition-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.nutrition-section h1 {
+    text-align: center;
+    font-size: 2.5rem;
+    color: var(--text-dark);
+    margin-bottom: 0.5rem;
+}
+
+.subtitle {
+    text-align: center;
+    color: var(--text-light);
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+}
+
+/* Nutrition Controls */
+.nutrition-controls {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+.search-box,
+.category-filter {
+    padding: 0.8rem;
+    border: 2px solid var(--border-color);
+    border-radius: 5px;
+    font-size: 1rem;
+    transition: border-color 0.3s;
+}
+
+.search-box {
+    flex: 1;
+    min-width: 200px;
+}
+
+.category-filter {
+    min-width: 150px;
+}
+
+.search-box:focus,
+.category-filter:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 5px rgba(74, 144, 226, 0.3);
+}
+
+/* Nutrition Grid */
+.nutrition-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.nutrition-item {
+    background-color: white;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s;
+}
+
+.nutrition-item:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+}
+
+.nutrition-item-header {
+    background: linear-gradient(135deg, var(--primary-color), var(--dark-accent));
+    color: white;
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.nutrition-item-name {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.nutrition-item-category {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    padding-top: 10px;
+}
+
+.nutrition-item-content {
+    padding: 1.5rem;
+}
+
+.nutrition-item-info {
+    margin-bottom: 1rem;
+}
+
+.nutrition-item-info label {
+    display: block;
+    color: var(--text-light);
+    font-size: 0.85rem;
+    margin-bottom: 0.3rem;
+}
+
+.nutrition-item-info value {
+    display: block;
+    color: var(--text-dark);
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+/* Nutrition Tabs */
+.nutrition-tabs {
+    background-color: white;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+.tabs-header {
+    display: flex;
+    border-bottom: 2px solid var(--border-color);
+    flex-wrap: wrap;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 1.2rem;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-light);
+    transition: all 0.3s;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+}
+
+.tab-btn:hover {
+    background-color: var(--bg-light);
+    color: var(--text-dark);
+}
+
+.tab-btn.active {
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+}
+
+.tab-content {
+    display: none;
+    padding: 2rem;
+    animation: fadeIn 0.3s;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* Nutrition Info Grid */
+.nutrition-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.nutrition-card {
+    background-color: var(--border-color);
+    padding: 1.5rem;
+    border-radius: 8px;
+    border-left: 4px solid var(--primary-color);
+}
+
+.nutrition-card h3 {
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+    font-size: 2.5rem;
+}
+
+.nutrition-card p {
+    color: var(--text-dark);
+    margin-bottom: 0.8rem;
+    line-height: 1.6;
+}
+
+.nutrition-card strong {
+    color: var(--text-dark);
+}
+
+/* Guidelines Content */
+.guidelines-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.guideline-item {
+    background-color: var(--bg-light);
+    padding: 1.5rem;
+    border-radius: 8px;
+    border-top: 4px solid var(--primary-color);
+}
+
+.guideline-item h3 {
+    color: var(--text-dark);
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+}
+
+.guideline-item ul {
+    list-style-position: inside;
+    color: var(--text-light);
+    line-height: 1.8;
+}
+
+.guideline-item li {
+    margin-bottom: 0.5rem;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-light);
+}
+
+.empty-state h3 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    color: var(--text-dark);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .nutrition-section h1 {
+        font-size: 1.8rem;
+    }
+
+    .nutrition-controls {
+        flex-direction: column;
+    }
+
+    .search-box,
+    .category-filter {
+        width: 100%;
+    }
+
+    .nutrition-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tabs-header {
+        flex-direction: column;
+    }
+
+    .tab-btn {
+        text-align: left;
+        border-bottom: 3px solid var(--border-color);
+        margin-bottom: 0;
+    }
+
+    .tab-btn.active {
+        border-left: 4px solid var(--primary-color);
+        border-bottom: 3px solid var(--border-color);
+    }
+
+    .nutrition-info-grid,
+    .guidelines-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 🔥 FIX รูปอาหาร (เวอร์ชันสมบูรณ์) */
+.nutrition-img-header {
+    width: 100%;
+    height: 200px;
+
+    object-fit: cover; /* 🔥 ครอปแบบสวย */
+    display: block;
+
+    border-radius: 10px;
+    margin-top: 10px;
+
+    box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+}
+
+/* ปุ่ม ☰ */
+.menu-toggle {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+
+    width: 55px;
+    height: 55px;
+
+    border-radius: 50%;
+    border: none;
+
+    background: var(--primary-color);
+    color: white;
+    font-size: 24px;
+
+    z-index: 9999;
+}
+
+/* overlay */
+.mobile-menu {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+
+    display: none;
+    justify-content: center;
+    align-items: center;
+
+    z-index: 9998;
+}
+
+.mobile-menu.active {
+    display: flex;
+}
+
+/* กล่องเมนู */
+.mobile-menu-inner {
+    background: white;
+    width: 85%;
+    border-radius: 16px;
+    padding: 20px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
