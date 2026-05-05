@@ -66,101 +66,122 @@
 }
 
 .nutrition-item {
-    background-color: white;
-    border-radius: var(--radius-md);
+    background-color: #ffffff;
+    border-radius: 16px;
     overflow: hidden;
     box-shadow: var(--shadow-sm);
-    transition: all 0.3s;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid var(--border-color);
 }
 
 .nutrition-item:hover {
-    transform: translateY(-5px);
+    transform: translateY(-6px);
     box-shadow: var(--shadow-md);
+    border-color: var(--primary-color);
 }
 
 .nutrition-item-header {
-    background: linear-gradient(135deg, var(--primary-color), var(--dark-accent));
+    background: linear-gradient(135deg, var(--dark-accent) 0%, #4a1515 100%);
     color: white;
     padding: 1.5rem;
     text-align: center;
+    position: relative;
+    border-bottom: 4px solid var(--primary-color);
 }
 
 .nutrition-item-name {
-    font-size: 1.3rem;
-    font-weight: 700;
-    margin-bottom: 0.5rem;
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 0.8rem;
+    letter-spacing: 0.5px;
 }
 
 .nutrition-item-category {
-    font-size: 1.1rem;
-    opacity: 0.9;
-    padding-top: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    opacity: 0.95;
+    padding-top: 12px;
+    color: #ff9966;
 }
 
 .nutrition-item-content {
     padding: 1.5rem;
+    background-color: #fcfcfc;
 }
 
 .nutrition-item-info {
-    margin-bottom: 1rem;
+    margin-bottom: 1.2rem;
+}
+
+.nutrition-item-info:last-child {
+    margin-bottom: 0;
 }
 
 .nutrition-item-info label {
-    display: block;
-    color: var(--text-light);
+    display: inline-block;
+    color: var(--primary-color);
     font-size: 0.85rem;
-    margin-bottom: 0.3rem;
+    margin-bottom: 0.4rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
-.nutrition-item-info value {
+.nutrition-item-info value,
+.nutrition-item-info span {
     display: block;
     color: var(--text-dark);
     font-weight: 600;
     font-size: 1rem;
+    line-height: 1.5;
 }
 
 /* Nutrition Tabs */
 .nutrition-tabs {
     background-color: white;
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-sm);
+    border-radius: 20px;
+    box-shadow: var(--shadow-md);
     overflow: hidden;
+    margin-bottom: 3rem;
+    border: 1px solid var(--border-color);
 }
 
 .tabs-header {
     display: flex;
     border-bottom: 2px solid var(--border-color);
+    background-color: #fafafa;
     flex-wrap: wrap;
 }
 
 .tab-btn {
     flex: 1;
-    padding: 1.2rem;
+    padding: 1.5rem;
     background-color: transparent;
     border: none;
     cursor: pointer;
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: 1.1rem;
+    font-weight: 700;
     color: var(--text-light);
-    transition: all 0.3s;
+    transition: all 0.3s ease;
     border-bottom: 3px solid transparent;
     margin-bottom: -2px;
 }
 
 .tab-btn:hover {
-    background-color: var(--bg-light);
-    color: var(--text-dark);
+    background-color: white;
+    color: var(--primary-color);
 }
 
 .tab-btn.active {
-    color: var(--primary-color);
+    background-color: white;
+    color: var(--dark-accent);
     border-bottom-color: var(--primary-color);
 }
 
 .tab-content {
     display: none;
-    padding: 2rem;
-    animation: fadeIn 0.3s;
+    padding: 3rem 2rem;
+    animation: fadeIn 0.4s ease-out;
 }
 
 .tab-content.active {
@@ -170,66 +191,98 @@
 @keyframes fadeIn {
     from {
         opacity: 0;
+        transform: translateY(10px);
     }
     to {
         opacity: 1;
+        transform: translateY(0);
     }
 }
 
 /* Nutrition Info Grid */
 .nutrition-info-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2rem;
 }
 
 .nutrition-card {
-    background-color: var(--border-color);
-    padding: 1.5rem;
-    border-radius: 8px;
-    border-left: 4px solid var(--primary-color);
+    background: linear-gradient(to bottom, #ffffff 0%, #fefdfd 100%);
+    padding: 2.5rem 2rem;
+    border-radius: 20px;
+    border-top: 5px solid var(--primary-color);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-left: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    position: relative;
+}
+
+.nutrition-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-md);
 }
 
 .nutrition-card h3 {
-    color: var(--primary-color);
-    margin-bottom: 1rem;
-    font-size: 2.5rem;
+    color: transparent;
+    background: linear-gradient(135deg, var(--primary-color) 0%, #e64a00 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    margin-bottom: 1.5rem;
+    font-size: 2.2rem;
+    font-weight: 800;
+    display: inline-block;
 }
 
 .nutrition-card p {
-    color: var(--text-dark);
-    margin-bottom: 0.8rem;
+    color: var(--text-light);
+    margin-bottom: 1.2rem;
     line-height: 1.6;
+    font-size: 1.05rem;
 }
 
 .nutrition-card strong {
-    color: var(--text-dark);
+    color: var(--dark-accent);
+    font-weight: 700;
 }
 
 /* Guidelines Content */
 .guidelines-content {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2rem;
 }
 
 .guideline-item {
-    background-color: var(--bg-light);
-    padding: 1.5rem;
-    border-radius: 8px;
-    border-top: 4px solid var(--primary-color);
+    background: linear-gradient(to bottom, #ffffff 0%, #fefdfd 100%);
+    padding: 2.5rem 2rem;
+    border-radius: 20px;
+    border-top: 5px solid var(--primary-color);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-left: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.guideline-item:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-md);
 }
 
 .guideline-item h3 {
-    color: var(--text-dark);
-    margin-bottom: 1rem;
-    font-size: 1.2rem;
+    color: var(--dark-accent);
+    margin-bottom: 1.5rem;
+    font-size: 1.4rem;
+    font-weight: 800;
 }
 
 .guideline-item ul {
     list-style-position: inside;
     color: var(--text-light);
     line-height: 1.8;
+    font-size: 1.05rem;
 }
 
 .guideline-item li {
@@ -293,14 +346,12 @@
 .nutrition-img-header {
     width: 100%;
     height: 200px;
-
-    object-fit: cover; /* 🔥 ครอปแบบสวย */
+    object-fit: cover;
     display: block;
-
-    border-radius: 10px;
+    border-radius: 12px;
     margin-top: 10px;
-
-    box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    border: 2px solid rgba(255, 255, 255, 0.1);
 }
 
 /* ปุ่ม ☰ */

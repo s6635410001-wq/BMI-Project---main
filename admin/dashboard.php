@@ -16,59 +16,94 @@ $adminName = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Admin CalDee</title>
-    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../styles.css?v=<?php echo time(); ?>">
     <style>
         .admin-page {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 20px;
+            padding: 40px 20px;
         }
         .admin-card {
-            background: var(--bg-white);
+            background: linear-gradient(to bottom, #ffffff 0%, #fefcfb 100%);
             border: 1px solid var(--border-color);
-            border-radius: var(--radius-md);
-            padding: 20px;
-            box-shadow: var(--shadow-sm);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        .admin-card h1 {
+            color: var(--dark-accent);
+            font-weight: 800;
+            font-size: 2.2rem;
+            margin-bottom: 5px;
         }
         .admin-grid {
             display: grid;
             grid-template-columns: repeat(12, 1fr);
-            gap: 16px;
-            margin-top: 18px;
+            gap: 24px;
+            margin-top: 24px;
         }
         .admin-kpi {
             grid-column: span 4;
-            background: #fff;
+            background: #ffffff;
             border: 1px solid var(--border-color);
-            border-radius: var(--radius-md);
-            padding: 16px;
+            border-top: 5px solid var(--primary-color);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .admin-kpi:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(255, 85, 0, 0.1);
         }
         .admin-kpi .label {
             color: var(--text-light);
-            font-size: 0.9rem;
-            margin-bottom: 4px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 8px;
         }
         .admin-kpi .value {
-            font-size: 1.8rem;
+            font-size: 2.8rem;
             font-weight: 800;
-            color: var(--text-dark);
+            color: transparent;
+            background: linear-gradient(135deg, var(--primary-color) 0%, #e64a00 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            display: inline-block;
         }
         .admin-panel {
             grid-column: span 6;
-            background: #fff;
+            background: #ffffff;
             border: 1px solid var(--border-color);
-            border-radius: var(--radius-md);
-            padding: 16px;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .admin-panel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.05);
         }
         .admin-panel.full {
             grid-column: span 12;
         }
         .admin-panel h3 {
-            margin-bottom: 10px;
+            margin-bottom: 15px;
+            color: var(--dark-accent);
+            font-weight: 800;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .admin-panel h3::before {
+            content: '📊';
+            font-size: 1.4rem;
         }
         .chart-wrap {
             position: relative;
             height: 360px;
+            width: 100%;
         }
         @media (max-width: 900px) {
             .admin-kpi { grid-column: span 12; }
@@ -78,45 +113,39 @@ $adminName = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
             display: flex;
             gap: 12px;
             flex-wrap: wrap;
-            margin-top: 10px;
+            margin-top: 15px;
+            margin-bottom: 25px;
         }
         .admin-actions a {
             text-decoration: none;
         }
         .admin-section {
-            margin-top: 22px;
+            margin-top: 30px;
         }
-        .admin-section h3 {
-            margin-bottom: 10px;
-        }
-        .admin-menu {
-            padding-left: 18px;
-        }
-        .admin-menu li {
-            margin: 6px 0;
-        }
-        .admin-menu a {
-            display: inline-block;
-            padding: 6px 10px;
-            border-radius: 8px;
-        }
-        .admin-menu a:hover {
-            background: rgba(255, 85, 0, 0.08);
+        .admin-section > div > h3 {
+            color: var(--dark-accent);
+            font-size: 1.6rem;
+            font-weight: 800;
         }
         .admin-muted {
             color: var(--text-light);
-            font-size: 0.95rem;
+            font-size: 1rem;
         }
         .btn-logout {
-            display: inline-block;
-            background-color: var(--dark-accent);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: linear-gradient(135deg, var(--dark-accent) 0%, #3a0808 100%);
             color: #fff;
-            padding: 10px 14px;
-            border-radius: 8px;
+            padding: 10px 20px;
+            border-radius: 10px;
             font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
         }
         .btn-logout:hover {
-            background-color: #d7382c;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
         }
     </style>
 </head>
@@ -158,13 +187,13 @@ $adminName = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
             <div class="admin-section">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
                     <h3 style="margin: 0;">สรุปภาพรวม</h3>
-                    <form id="dateFilterForm" style="display: flex; gap: 10px; align-items: center;">
-                        <span class="admin-muted">ค้นหาวันที่:</span>
-                        <input type="date" id="startDate" name="start_date" style="padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border-color);">
-                        <span class="admin-muted">-</span>
-                        <input type="date" id="endDate" name="end_date" style="padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border-color);">
-                        <button type="submit" style="background: var(--primary-color); color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer;">กรองข้อมูล</button>
-                        <button type="button" id="btnClearFilter" style="background: #eee; color: #333; border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 6px; cursor: pointer;">ล้าง</button>
+                    <form id="dateFilterForm" style="display: flex; gap: 12px; align-items: center; background: #fffaf5; padding: 12px 20px; border-radius: 12px; border: 1px solid #ffebe0;">
+                        <span class="admin-muted" style="font-weight: 700; color: var(--dark-accent);">📅 ค้นหาวันที่:</span>
+                        <input type="date" id="startDate" name="start_date" style="padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-color); font-family: inherit; outline: none;">
+                        <span class="admin-muted" style="font-weight: 600;">-</span>
+                        <input type="date" id="endDate" name="end_date" style="padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-color); font-family: inherit; outline: none;">
+                        <button type="submit" style="background: linear-gradient(135deg, var(--primary-color) 0%, #e64a00 100%); color: white; border: none; padding: 8px 20px; border-radius: 8px; cursor: pointer; font-weight: 700; box-shadow: 0 4px 10px rgba(255,85,0,0.2); transition: all 0.2s ease;">กรองข้อมูล</button>
+                        <button type="button" id="btnClearFilter" style="background: #f1f1f1; color: #555; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 700; transition: background 0.2s ease;">ล้าง</button>
                     </form>
                 </div>
                 <p id="dashboardStatus" class="admin-muted">กำลังโหลดข้อมูลแดชบอร์ด…</p>

@@ -23,6 +23,15 @@ function tableHasColumn(mysqli $conn, string $table, string $column): bool
     return $res ? ($res->num_rows > 0) : false;
 }
 
+if (!tableHasColumn($conn, 'audit_logs', 'actor_role')) @$conn->query("ALTER TABLE audit_logs ADD COLUMN actor_role VARCHAR(20) NULL AFTER actor_user_id");
+if (!tableHasColumn($conn, 'audit_logs', 'target_user_id')) @$conn->query("ALTER TABLE audit_logs ADD COLUMN target_user_id INT NULL AFTER actor_role");
+if (!tableHasColumn($conn, 'audit_logs', 'entity')) @$conn->query("ALTER TABLE audit_logs ADD COLUMN entity VARCHAR(64) NULL AFTER action");
+if (!tableHasColumn($conn, 'audit_logs', 'entity_id')) @$conn->query("ALTER TABLE audit_logs ADD COLUMN entity_id INT NULL AFTER entity");
+if (!tableHasColumn($conn, 'audit_logs', 'details')) @$conn->query("ALTER TABLE audit_logs ADD COLUMN details TEXT NULL AFTER entity_id");
+if (!tableHasColumn($conn, 'audit_logs', 'ip')) @$conn->query("ALTER TABLE audit_logs ADD COLUMN ip VARCHAR(64) NULL AFTER details");
+if (!tableHasColumn($conn, 'audit_logs', 'user_agent')) @$conn->query("ALTER TABLE audit_logs ADD COLUMN user_agent VARCHAR(255) NULL AFTER ip");
+if (!tableHasColumn($conn, 'audit_logs', 'created_at')) @$conn->query("ALTER TABLE audit_logs ADD COLUMN created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP AFTER user_agent");
+
 $actor = trim((string)($_GET['actor_user_id'] ?? ''));
 $target = trim((string)($_GET['target_user_id'] ?? ''));
 $action = trim((string)($_GET['action'] ?? ''));
@@ -57,6 +66,7 @@ $sql = "SELECT id, actor_user_id, actor_role, target_user_id, action, entity, en
 
 $rows = [];
 $stmt = $conn->prepare($sql);
+$sqlError = '';
 if ($stmt) {
     if ($types !== '') {
         $stmt->bind_param($types, ...$params);
@@ -65,6 +75,8 @@ if ($stmt) {
     $res = $stmt->get_result();
     while ($r = $res->fetch_assoc()) $rows[] = $r;
     $stmt->close();
+} else {
+    $sqlError = $conn->error;
 }
 
 $adminName = h((string)($_SESSION['name'] ?? ''));
@@ -75,26 +87,39 @@ $adminName = h((string)($_SESSION['name'] ?? ''));
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ประวัติกิจกรรม - Admin</title>
-    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../styles.css?v=<?php echo time(); ?>">
     <style>
-        .admin-page { max-width: 1200px; margin: 0 auto; padding: 20px; }
-        .card { background: #fff; border: 1px solid var(--border-color); border-radius: 12px; padding: 18px; }
+        .admin-page { max-width: 1350px; margin: 0 auto; padding: 40px 20px; }
+        .card { 
+            background: linear-gradient(to bottom, #ffffff 0%, #fefcfb 100%); 
+            border: 1px solid var(--border-color); 
+            border-radius: 20px; 
+            padding: 30px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); 
+        }
         .muted { color: var(--text-light); font-size: 0.95rem; }
-        .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-        .btn { display: inline-block; border: 0; cursor: pointer; border-radius: 10px; padding: 10px 14px; font-weight: 700; text-decoration: none; }
-        .btn-primary { background: var(--primary-color); color: #fff; }
-        .btn-secondary { background: #eee; color: #222; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 10px 10px; border-bottom: 1px solid var(--border-color); text-align: left; vertical-align: top; }
-        th { color: var(--text-light); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.3px; background: #fafafa; }
-        .filters { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; margin-top: 12px; }
+        .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; border: 0; cursor: pointer; border-radius: 12px; padding: 10px 18px; font-weight: 700; text-decoration: none; transition: all 0.3s ease; font-size: 0.95rem; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary-color) 0%, #e64a00 100%); color: #fff; box-shadow: 0 4px 15px rgba(255,85,0,0.2); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,85,0,0.3); }
+        .btn-secondary { background: #f1f1f1; color: #333; }
+        .btn-secondary:hover { background: #e2e2e2; transform: translateY(-2px); }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.02); border: 1px solid var(--border-color); background: white; }
+        th, td { padding: 14px 15px; border-bottom: 1px solid var(--border-color); text-align: left; vertical-align: middle; }
+        th { color: var(--dark-accent); font-size: 0.95rem; font-weight: 800; background: #fdfaf8; border-bottom: 2px solid var(--primary-color); white-space: nowrap; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover td { background-color: #fff9f5; }
+        .filters { display: grid; grid-template-columns: repeat(12, 1fr); gap: 15px; margin-top: 20px; background: #fffaf5; padding: 20px; border-radius: 12px; border: 1px solid #ffebe0; }
         .col-3 { grid-column: span 3; }
         .col-4 { grid-column: span 4; }
         .col-12 { grid-column: span 12; }
         @media (max-width: 900px) { .col-3, .col-4 { grid-column: span 12; } }
-        .filters input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); }
-        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 0.9rem; }
-        .details { max-width: 520px; white-space: pre-wrap; color: var(--text-light); }
+        .filters input { width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border-color); font-family: inherit; font-size: 0.95rem; outline: none; transition: border-color 0.3s; background-color: #fff; box-sizing: border-box; }
+        .filters input:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(255,85,0,0.1); }
+        .filters .muted { font-weight: 700; color: var(--dark-accent); margin-bottom: 8px; }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 0.95rem; font-weight: 500; }
+        .details { max-width: 400px; white-space: pre-wrap; color: var(--text-light); font-size: 0.9rem; line-height: 1.5; }
+        .pill-role { display: inline-block; padding: 2px 8px; border-radius: 6px; background: rgba(155, 89, 182, 0.1); color: #8e44ad; font-weight: 800; font-size: 0.8rem; margin-left: 6px; text-transform: uppercase; }
     </style>
 </head>
 <body>
@@ -126,6 +151,12 @@ $adminName = h((string)($_SESSION['name'] ?? ''));
             <div class="actions" style="margin-top: 10px;">
                 <a class="btn btn-secondary" href="dashboard.php">← กลับ Dashboard</a>
             </div>
+
+            <?php if (!empty($sqlError)): ?>
+                <div style="background: #fdecea; color: #c0392b; padding: 15px; border-radius: 10px; margin-top: 15px; border: 1px solid #f5c6cb;">
+                    <strong>พบปัญหาฐานข้อมูล:</strong> <?php echo h($sqlError); ?>
+                </div>
+            <?php endif; ?>
 
             <form method="GET" class="filters">
                 <div class="col-3">
@@ -159,8 +190,10 @@ $adminName = h((string)($_SESSION['name'] ?? ''));
             </form>
         </div>
 
-        <div class="card" style="margin-top:16px;">
-            <h2 style="margin-bottom:10px;">รายการ</h2>
+        <div class="card" style="margin-top:24px;">
+            <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px;">
+                <h2 style="margin: 0; color: var(--dark-accent); font-weight: 800; font-size: 1.8rem;">รายการข้อมูลล็อก</h2>
+            </div>
             <div style="overflow:auto;">
                 <table>
                     <thead>
@@ -185,7 +218,7 @@ $adminName = h((string)($_SESSION['name'] ?? ''));
                                     <td class="mono">
                                         <?php echo h((string)($r['actor_user_id'] ?? '-')); ?>
                                         <?php if (trim((string)($r['actor_role'] ?? '')) !== ''): ?>
-                                            (<?php echo h((string)$r['actor_role']); ?>)
+                                            <span class="pill-role"><?php echo h((string)$r['actor_role']); ?></span>
                                         <?php endif; ?>
                                     </td>
                                     <td class="mono"><?php echo h((string)($r['target_user_id'] ?? '-')); ?></td>

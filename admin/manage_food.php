@@ -98,6 +98,10 @@ if ($action === 'save') {
     if ($hasServing && ($servingSize === null || $servingSize <= 0)) $errors[] = 'กรุณากรอกปริมาณ (กรัม) ให้ถูกต้อง';
     if ($hasCategory && trim($category) === '') $errors[] = 'กรุณาเลือกหมวดหมู่';
 
+    if ($servingSize > 5000 || $calories > 10000 || $protein > 500 || $carbs > 1000 || $fat > 500 || ($fiber !== null && $fiber > 200)) {
+        $errors[] = 'ข้อมูลโภชนาการเกินขีดจำกัดที่รองรับ กรุณาระบุค่าตามความเป็นจริง';
+    }
+
     if (count($errors) === 0) {
         if ($id > 0) {
             // UPDATE
@@ -134,7 +138,12 @@ if ($action === 'save') {
                         'action' => 'food.update',
                         'entity' => 'foods',
                         'entity_id' => $id,
-                        'details' => ['name' => $name],
+                        'details' => [
+                            'name' => $name,
+                            'category' => $hasCategory ? $category : '',
+                            'calories' => $calories,
+                            'serving_size' => $hasServing ? $servingSize : 100
+                        ],
                     ]);
                 } else {
                     $errors[] = 'อัปเดตไม่สำเร็จ: ' . $stmt->error;
@@ -175,7 +184,12 @@ if ($action === 'save') {
                         'action' => 'food.create',
                         'entity' => 'foods',
                         'entity_id' => $newId,
-                        'details' => ['name' => $name],
+                        'details' => [
+                            'name' => $name,
+                            'category' => $hasCategory ? $category : '',
+                            'calories' => $calories,
+                            'serving_size' => $hasServing ? $servingSize : 100
+                        ],
                     ]);
                 } else {
                     $errors[] = 'เพิ่มอาหารไม่สำเร็จ: ' . $stmt->error;
@@ -237,17 +251,24 @@ if ($stmtList) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>จัดการอาหาร - Admin</title>
-    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../styles.css?v=<?php echo time(); ?>">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
-        .admin-page { max-width: 1200px; margin: 0 auto; padding: 20px; }
-        .card { background: #fff; border: 1px solid var(--border-color); border-radius: 12px; padding: 18px; }
-        .row { display: grid; grid-template-columns: 350px 1fr; gap: 20px; align-items: start; }
+        .admin-page { max-width: 1350px; margin: 0 auto; padding: 40px 20px; }
+        .card { 
+            background: linear-gradient(to bottom, #ffffff 0%, #fefcfb 100%); 
+            border: 1px solid var(--border-color); 
+            border-radius: 20px; 
+            padding: 30px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); 
+        }
+        .row { display: grid; grid-template-columns: 380px 1fr; gap: 30px; align-items: start; }
         @media (max-width: 900px) { .row { grid-template-columns: 1fr; } }
         .muted { color: var(--text-light); font-size: 0.95rem; }
-        .alert { padding: 12px 14px; border-radius: 10px; margin: 12px 0; border: 1px solid; }
-        .alert-ok { background: #eafaf1; color: #1e8449; border-color: #a9dfbf; }
-        .alert-err { background: #fdecea; color: #c0392b; border-color: #f5c6cb; }
-        .form-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
+        .alert { padding: 15px 20px; border-radius: 12px; margin: 15px 0; border: 1px solid; font-weight: 600; }
+        .alert-ok { background: #eafaf1; color: #1e8449; border-color: #a9dfbf; box-shadow: 0 4px 10px rgba(30,132,73,0.1); }
+        .alert-err { background: #fdecea; color: #c0392b; border-color: #f5c6cb; box-shadow: 0 4px 10px rgba(192,57,43,0.1); }
+        .form-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 15px; }
         .col-12 { grid-column: span 12; }
         .col-6 { grid-column: span 6; }
         .col-4 { grid-column: span 4; }
@@ -255,26 +276,43 @@ if ($stmtList) {
         @media (max-width: 900px) {
             .col-6, .col-4, .col-3 { grid-column: span 12; }
         }
-        .form-group label { display: block; font-weight: 600; margin-bottom: 6px; }
+        .form-group label { display: block; font-weight: 700; color: var(--dark-accent); margin-bottom: 8px; font-size: 0.95rem; }
         .form-group input, .form-group select, .form-group textarea {
             width: 100%;
-            padding: 10px 12px;
-            border-radius: 10px;
-            border: 1px solid var(--border-color);
+            padding: 12px 15px;
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
             font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background-color: #fafafa;
         }
-        .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-        .btn { display: inline-block; border: 0; cursor: pointer; border-radius: 10px; padding: 10px 14px; font-weight: 700; text-decoration: none; }
-        .btn-primary { background: var(--primary-color); color: #fff; }
-        .btn-secondary { background: #eee; color: #222; }
-        .btn-danger { background: #F44336; color: #fff; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 10px 10px; border-bottom: 1px solid var(--border-color); text-align: left; vertical-align: top; }
-        th { color: var(--text-light); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.3px; background: #fafafa; }
-        .pill { display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(255,85,0,0.08); color: #b23b00; font-weight: 700; font-size: 0.85rem; }
-        .notes { max-width: 520px; white-space: pre-wrap; color: var(--text-light); }
-        .search { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
-        .search input { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-color); font-family: inherit; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: white;
+            box-shadow: 0 0 0 4px rgba(255, 85, 0, 0.1);
+        }
+        .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+        td .actions { flex-wrap: nowrap; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; border: 0; cursor: pointer; border-radius: 12px; padding: 10px 18px; font-weight: 700; text-decoration: none; transition: all 0.3s ease; font-size: 0.95rem; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary-color) 0%, #e64a00 100%); color: #fff; box-shadow: 0 4px 15px rgba(255,85,0,0.2); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,85,0,0.3); }
+        .btn-secondary { background: #f1f1f1; color: #333; }
+        .btn-secondary:hover { background: #e2e2e2; transform: translateY(-2px); }
+        .btn-danger { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: #fff; box-shadow: 0 4px 15px rgba(231,76,60,0.2); }
+        .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(231,76,60,0.3); }
+        .btn-icon { padding: 8px 12px; font-size: 1.1rem; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.02); border: 1px solid var(--border-color); background: white; }
+        th, td { padding: 14px 15px; border-bottom: 1px solid var(--border-color); text-align: left; vertical-align: middle; }
+        th { color: var(--dark-accent); font-size: 0.95rem; font-weight: 800; background: #fdfaf8; border-bottom: 2px solid var(--primary-color); white-space: nowrap; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover td { background-color: #fff9f5; }
+        .pill { display: inline-block; padding: 6px 12px; border-radius: 999px; background: rgba(255,85,0,0.08); color: #e64a00; font-weight: 800; font-size: 0.85rem; border: 1px solid rgba(255,85,0,0.2); }
+        .notes { max-width: 300px; white-space: pre-wrap; color: var(--text-light); font-size: 0.9rem; line-height: 1.5; }
+        .search { display:flex; gap:12px; flex-wrap:wrap; align-items:center; background: #fffaf5; padding: 16px 20px; border-radius: 12px; border: 1px solid #ffebe0; width: 100%; margin-bottom: 10px; }
+        .search input { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border-color); font-family: inherit; font-size: 0.95rem; outline: none; transition: border-color 0.3s; min-width: 150px; }
+        .search input:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(255,85,0,0.1); }
     </style>
 </head>
 <body>
@@ -329,7 +367,7 @@ if ($stmtList) {
             <div class="card">
                 <h2 style="margin-bottom:10px;"><?php echo $editId > 0 ? 'แก้ไขอาหาร' : 'เพิ่มอาหารใหม่'; ?></h2>
 
-                <form method="POST">
+                <form method="POST" id="foodForm" novalidate>
                     <input type="hidden" name="action" value="save">
                     <input type="hidden" name="id" value="<?php echo (int)($editRow['id'] ?? 0); ?>">
 
@@ -342,13 +380,13 @@ if ($stmtList) {
                         <?php if ($hasServing): ?>
                         <div class="form-group col-6">
                             <label for="serving_size">ปริมาณ (g) *</label>
-                            <input id="serving_size" name="serving_size" type="number" step="0.01" min="0.01" required value="<?php echo h($editRow['serving_size'] ?? ''); ?>" placeholder="100">
+                            <input id="serving_size" name="serving_size" type="number" step="0.01" min="0.01" max="5000" required value="<?php echo h($editRow['serving_size'] ?? ''); ?>" placeholder="100">
                         </div>
                         <?php endif; ?>
 
                         <div class="form-group <?php echo $hasServing ? 'col-6' : 'col-12'; ?>">
                             <label for="calories">แคลอรี่ (kcal) *</label>
-                            <input id="calories" name="calories" type="number" step="0.01" min="0" required value="<?php echo h($editRow['calories'] ?? ''); ?>" placeholder="200">
+                            <input id="calories" name="calories" type="number" step="0.01" min="0" max="10000" required value="<?php echo h($editRow['calories'] ?? ''); ?>" placeholder="200">
                         </div>
 
                         <?php if ($hasCategory): ?>
@@ -368,22 +406,22 @@ if ($stmtList) {
                         <?php if ($hasMacros): ?>
                         <div class="form-group col-4">
                             <label for="protein">โปรตีน (g)</label>
-                            <input id="protein" name="protein" type="number" step="0.01" min="0" value="<?php echo h($editRow['protein'] ?? ''); ?>" placeholder="0">
+                            <input id="protein" name="protein" type="number" step="0.01" min="0" max="500" value="<?php echo h($editRow['protein'] ?? ''); ?>" placeholder="0">
                         </div>
                         <div class="form-group col-4">
                             <label for="carbs">คาร์บ (g)</label>
-                            <input id="carbs" name="carbs" type="number" step="0.01" min="0" value="<?php echo h($editRow['carbs'] ?? ''); ?>" placeholder="0">
+                            <input id="carbs" name="carbs" type="number" step="0.01" min="0" max="1000" value="<?php echo h($editRow['carbs'] ?? ''); ?>" placeholder="0">
                         </div>
                         <div class="form-group col-4">
                             <label for="fat">ไขมัน (g)</label>
-                            <input id="fat" name="fat" type="number" step="0.01" min="0" value="<?php echo h($editRow['fat'] ?? ''); ?>" placeholder="0">
+                            <input id="fat" name="fat" type="number" step="0.01" min="0" max="500" value="<?php echo h($editRow['fat'] ?? ''); ?>" placeholder="0">
                         </div>
                         <?php endif; ?>
 
                         <?php if ($hasFiber): ?>
                         <div class="form-group col-12">
                             <label for="fiber">ใยอาหาร (g)</label>
-                            <input id="fiber" name="fiber" type="number" step="0.01" min="0" value="<?php echo h($editRow['fiber'] ?? ''); ?>" placeholder="0">
+                            <input id="fiber" name="fiber" type="number" step="0.01" min="0" max="200" value="<?php echo h($editRow['fiber'] ?? ''); ?>" placeholder="0">
                         </div>
                         <?php endif; ?>
 
@@ -405,17 +443,18 @@ if ($stmtList) {
             </div>
 
             <div class="card">
-                <div style="display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px;">
-                    <h2 style="margin: 0;">รายการอาหาร</h2>
+                <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px;">
+                    <h2 style="margin: 0; color: var(--dark-accent); font-weight: 800; font-size: 1.8rem;">รายการอาหาร</h2>
                     <form class="search" method="GET">
-                        <input type="text" name="q" value="<?php echo h($q); ?>" placeholder="ค้นหาชื่อ/หมวดหมู่…">
-                        <span class="muted">ตั้งแต่วันที่:</span>
+                        <span class="muted" style="font-weight: 700; color: var(--dark-accent);">🔍 ค้นหา:</span>
+                        <input type="text" name="q" value="<?php echo h($q); ?>" placeholder="ชื่อ/หมวดหมู่…">
+                        <span class="muted" style="margin-left: 10px; font-weight: 600;">ตั้งแต่วันที่:</span>
                         <input type="date" name="start_date" value="<?php echo h($startDate); ?>">
-                        <span class="muted">ถึงวันที่:</span>
+                        <span class="muted" style="font-weight: 600;">-</span>
                         <input type="date" name="end_date" value="<?php echo h($endDate); ?>">
-                        <button type="submit" class="btn btn-primary" style="padding: 8px 14px;">ค้นหา</button>
+                        <button type="submit" class="btn btn-primary" style="padding: 10px 20px;">ค้นหา</button>
                         <?php if ($q !== '' || $startDate !== '' || $endDate !== ''): ?>
-                            <a class="btn btn-secondary" href="./manage_food.php" style="padding: 8px 14px;">ล้าง</a>
+                            <a class="btn btn-secondary" href="./manage_food.php" style="padding: 10px 20px;">ล้างตัวกรอง</a>
                         <?php endif; ?>
                     </form>
                 </div>
@@ -464,11 +503,11 @@ if ($stmtList) {
                                         <?php if ($hasNotes): ?><td class="notes"><?php echo h($row['notes'] ?? ''); ?></td><?php endif; ?>
                                         <td>
                                             <div class="actions">
-                                                <a class="btn btn-secondary" href="./manage_food.php?edit=<?php echo (int)$row['id']; ?>">แก้ไข</a>
+                                                <a class="btn btn-secondary btn-icon" title="แก้ไข" href="./manage_food.php?edit=<?php echo (int)$row['id']; ?>">✏️</a>
                                                 <form method="POST" onsubmit="return confirm('ลบรายการนี้จริงไหม?');" style="display:inline;">
                                                     <input type="hidden" name="action" value="delete">
                                                     <input type="hidden" name="id" value="<?php echo (int)$row['id']; ?>">
-                                                    <button type="submit" class="btn btn-danger">ลบ</button>
+                                                    <button type="submit" class="btn btn-danger btn-icon" title="ลบ">🗑️</button>
                                                 </form>
                                             </div>
                                         </td>
@@ -485,6 +524,72 @@ if ($stmtList) {
                 </p>
             </div>
         </div>
-    </main>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('foodForm');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault(); // Prevent standard submission initially
+
+                // Gather values
+                const nameInput = document.getElementById('name');
+                const servingInput = document.getElementById('serving_size');
+                const caloriesInput = document.getElementById('calories');
+                const categoryInput = document.getElementById('category');
+                const proteinInput = document.getElementById('protein');
+                const carbsInput = document.getElementById('carbs');
+                const fatInput = document.getElementById('fat');
+                const fiberInput = document.getElementById('fiber');
+
+                let missing = [];
+                if (nameInput && !nameInput.value.trim()) missing.push('ชื่ออาหาร');
+                if (servingInput && (!servingInput.value || parseFloat(servingInput.value) <= 0)) missing.push('ปริมาณ (กรัม)');
+                if (caloriesInput && (!caloriesInput.value || parseFloat(caloriesInput.value) < 0)) missing.push('แคลอรี่');
+                if (categoryInput && !categoryInput.value) missing.push('หมวดหมู่');
+
+                if (missing.length > 0) {
+                    Swal.fire({
+                        title: 'ใส่ข้อมูลไม่ครบถ้วน',
+                        text: 'กรุณากรอกข้อมูล: ' + missing.join(', '),
+                        icon: 'warning',
+                        confirmButtonText: 'ตกลง',
+                        confirmButtonColor: '#ff5500'
+                    });
+                    return;
+                }
+
+                // Parse floats for validation
+                const serving = servingInput ? parseFloat(servingInput.value) || 0 : 0;
+                const cal = caloriesInput ? parseFloat(caloriesInput.value) || 0 : 0;
+                const pro = proteinInput ? parseFloat(proteinInput.value) || 0 : 0;
+                const car = carbsInput ? parseFloat(carbsInput.value) || 0 : 0;
+                const fat = fatInput ? parseFloat(fatInput.value) || 0 : 0;
+                const fib = fiberInput && fiberInput.value ? parseFloat(fiberInput.value) || 0 : null;
+
+                let overLimitMsg = '';
+                if (serving > 5000) overLimitMsg = 'ปริมาณอาหารไม่ควรเกิน 5,000 กรัม (5 กก.)';
+                else if (cal > 10000) overLimitMsg = 'แคลอรี่ไม่ควรเกิน 10,000 kcal ต่อมื้อ';
+                else if (pro > 500) overLimitMsg = 'โปรตีนไม่ควรเกิน 500 กรัม';
+                else if (car > 1000) overLimitMsg = 'คาร์โบไฮเดรตไม่ควรเกิน 1,000 กรัม';
+                else if (fat > 500) overLimitMsg = 'ไขมันไม่ควรเกิน 500 กรัม';
+                else if (fib !== null && fib > 200) overLimitMsg = 'ใยอาหารไม่ควรเกิน 200 กรัม';
+
+                if (overLimitMsg !== '') {
+                    Swal.fire({
+                        title: 'ข้อมูลดูเกินความจริง',
+                        text: overLimitMsg,
+                        icon: 'warning',
+                        confirmButtonText: 'แก้ไขข้อมูล',
+                        confirmButtonColor: '#ff5500'
+                    });
+                    return;
+                }
+
+                // If everything is fine, submit the form programmatically
+                form.submit();
+            });
+        }
+    });
+    </script>
 </body>
 </html>

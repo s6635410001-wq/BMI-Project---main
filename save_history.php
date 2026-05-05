@@ -61,6 +61,17 @@ $carbs_g        = (float)($_POST['carbs']         ?? 0);
 $fat_g          = (float)($_POST['fat']           ?? 0);
 $health_score   = (int)($_POST['health_score']    ?? 0);
 
+if ($height_cm > 250 || $weight_kg > 300 || $height_cm < 50 || $weight_kg < 20) {
+    http_response_code(400);
+    echo json_encode(['status' => 'error', 'message' => 'ข้อมูลส่วนสูงหรือน้ำหนักไม่อยู่ในเกณฑ์ที่สมเหตุสมผล กรุณาระบุค่าตามความเป็นจริง']);
+    exit();
+}
+if ($bmr > 20000 || $tdee > 20000 || $daily_goal > 20000) {
+    http_response_code(400);
+    echo json_encode(['status' => 'error', 'message' => 'ผลลัพธ์การคำนวณพลังงานสูงเกินความเป็นจริง (อาจเกิดจากการกรอกเลขมากเกินไป)']);
+    exit();
+}
+
 $stmt = $conn->prepare("
     INSERT INTO bmi_records
       (user_id, birth_year, birth_month, birth_day, age, gender,
@@ -101,8 +112,12 @@ if ($stmt->execute()) {
     ]);
     echo json_encode(['status' => 'success'], JSON_UNESCAPED_UNICODE);
 } else {
+    $errMsg = $stmt->error;
+    if (strpos($errMsg, 'Out of range value') !== false) {
+        $errMsg = 'ค่าที่ระบุเกินขีดจำกัดที่ฐานข้อมูลรองรับ (เช่น ใส่เลขมากเกินไป)';
+    }
     http_response_code(500);
-    echo json_encode(['status' => 'error', 'message' => $stmt->error], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['status' => 'error', 'message' => $errMsg], JSON_UNESCAPED_UNICODE);
 }
 $stmt->close();
 $conn->close();

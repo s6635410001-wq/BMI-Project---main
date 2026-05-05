@@ -21,9 +21,10 @@ if (!$isLoggedIn) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>คำนวณแคลอรี่ - CalDee</title>
-    <!-- โหลดไฟล์ CSS ที่ใช้สำหรับหน้าหลักและหน้าคำนวณแคลอรี่ -->
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="calculator.css">
+    <!-- โหลดไฟล์ CSS ที่ใช้สำหรับหน้าหลักและหน้าคำนวณแคลอรี่ (พร้อมป้องกันแคช) -->
+    <link rel="stylesheet" href="styles.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="calculator.css?v=<?php echo time(); ?>">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body>
     <!-- ==============================================
@@ -90,13 +91,13 @@ if (!$isLoggedIn) {
                         <label for="birthYear">ปีเกิด</label>
                         <!-- เลือกปีเกิด (ตัวเลือกถูกสร้างด้วย JavaScript) -->
                         <select id="birthYear" required>
-                            <option value="">-- เลือกปี --</option>
+                            <option value="">เลือกปี</option>
                         </select>
                     </div>
                     <div class="form-group">
                         <label for="birthMonth">เดือนเกิด</label>
                         <select id="birthMonth" required>
-                            <option value="">-- เลือกเดือน --</option>
+                            <option value="">เลือกเดือน</option>
                             <option value="1">มกราคม</option>
                             <option value="2">กุมภาพันธ์</option>
                             <option value="3">มีนาคม</option>
@@ -115,7 +116,7 @@ if (!$isLoggedIn) {
                         <label for="birthDay">วันเกิด</label>
                         <!-- เลือกวันเกิด (ปรับเปลี่ยนตามเดือน/ปีด้วย JavaScript) -->
                         <select id="birthDay" required>
-                            <option value="">-- เลือกวัน --</option>
+                            <option value="">เลือกวัน</option>
                         </select>
                     </div>
                 </div>
@@ -130,7 +131,7 @@ if (!$isLoggedIn) {
                     <div class="form-group" id="genderFieldGroup">
                         <label for="gender">เพศ</label>
                         <select id="gender" required>
-                            <option value="">-- เลือกเพศ --</option>
+                            <option value="">เลือกเพศ</option>
                             <option value="male">ชาย</option>
                             <option value="female">หญิง</option>
                         </select>
@@ -141,11 +142,11 @@ if (!$isLoggedIn) {
                 <div class="form-row">
                     <div class="form-group">
                         <label for="height">ส่วนสูง (ซม.)</label>
-                        <input type="number" id="height" min="50" max="250" placeholder="เช่น 170" required>
+                        <input type="number" id="height" min="50" max="250" placeholder="เช่น 170" required oninput="let p=this.value.split('.');let c=false;if(p[0].length>3){p[0]=p[0].slice(0,3);c=true;}if(p.length>1&&p[1].length>2){p[1]=p[1].slice(0,2);c=true;}if(c)this.value=p.join('.');">
                     </div>
                     <div class="form-group">
                         <label for="weight">น้ำหนัก (กก.)</label>
-                        <input type="number" id="weight" min="20" max="300" step="0.1" placeholder="เช่น 70" required>
+                        <input type="number" id="weight" min="20" max="300" step="0.1" placeholder="เช่น 70" required oninput="let p=this.value.split('.');let c=false;if(p[0].length>3){p[0]=p[0].slice(0,3);c=true;}if(p.length>1&&p[1].length>2){p[1]=p[1].slice(0,2);c=true;}if(c)this.value=p.join('.');">
                     </div>
                 </div>
 
@@ -230,18 +231,21 @@ if (!$isLoggedIn) {
                     <h2>แนะนำสารอาหารที่ควรบริโภค</h2>
                     <div class="nutrition-grid">
                         <div class="nutrition-card">
+                            <div class="nutrition-icon">🥩</div>
                             <h4>โปรตีน</h4>
                             <div class="nutrition-value" id="proteinValue">--</div>
                             <p class="nutrition-unit">กรัม/วัน</p>
                             <p class="nutrition-info">ช่วยสร้างและซ่อมแซมกล้ามเนื้อ</p>
                         </div>
                         <div class="nutrition-card">
+                            <div class="nutrition-icon">🌾</div>
                             <h4>คาร์โบไฮเดรต</h4>
                             <div class="nutrition-value" id="carbsValue">--</div>
                             <p class="nutrition-unit">กรัม/วัน</p>
                             <p class="nutrition-info">แหล่งพลังงานหลักของร่างกาย</p>
                         </div>
                         <div class="nutrition-card">
+                            <div class="nutrition-icon">🥑</div>
                             <h4>ไขมัน</h4>
                             <div class="nutrition-value" id="fatValue">--</div>
                             <p class="nutrition-unit">กรัม/วัน</p>
@@ -416,6 +420,9 @@ if (!$isLoggedIn) {
 
     <!-- โหลดไลบรารี Chart.js สำหรับวาดกราฟ -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    
+    <!-- โหลดไลบรารี SweetAlert2 สำหรับแจ้งเตือนแบบสวยงาม -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     
     <!-- เรียกใช้สคริปต์หลักของหน้าคำนวณแคลอรี่ (แนบ parameter เวลา ป้องกันแคชเก่า) -->
     <script src="calculator.js?v=<?php echo time(); ?>"></script>

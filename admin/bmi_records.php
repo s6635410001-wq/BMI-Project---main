@@ -20,32 +20,6 @@ $errors = [];
 $flash = '';
 
 $action = $_POST['action'] ?? '';
-if ($action === 'delete_record') {
-    $rid = (int)($_POST['record_id'] ?? 0);
-    $uid = (int)($_POST['user_id'] ?? 0);
-    if ($rid > 0) {
-        $stmt = $conn->prepare("DELETE FROM bmi_records WHERE id = ?");
-        if ($stmt) {
-            $stmt->bind_param("i", $rid);
-            if ($stmt->execute()) {
-                $flash = 'ลบรายการ BMI เรียบร้อยแล้ว';
-                auditLog($conn, [
-                    'actor_user_id' => $adminId,
-                    'actor_role' => 'admin',
-                    'target_user_id' => $uid > 0 ? $uid : null,
-                    'action' => 'bmi.delete',
-                    'entity' => 'bmi_records',
-                    'entity_id' => $rid,
-                ]);
-            } else {
-                $errors[] = 'ลบไม่สำเร็จ: ' . $stmt->error;
-            }
-            $stmt->close();
-        } else {
-            $errors[] = 'ลบไม่สำเร็จ: ' . $conn->error;
-        }
-    }
-}
 
 $userIdFilter = (int)($_GET['user_id'] ?? ($_POST['user_id'] ?? 0));
 $qUser = $userIdFilter > 0 ? (string)$userIdFilter : '';
@@ -92,25 +66,38 @@ if ($stmt) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ประวัติ BMI - Admin</title>
-    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../styles.css?v=<?php echo time(); ?>">
     <style>
-        .admin-page { max-width: 1200px; margin: 0 auto; padding: 20px; }
-        .card { background: #fff; border: 1px solid var(--border-color); border-radius: 12px; padding: 18px; }
+        .admin-page { max-width: 1350px; margin: 0 auto; padding: 40px 20px; }
+        .card { 
+            background: linear-gradient(to bottom, #ffffff 0%, #fefcfb 100%); 
+            border: 1px solid var(--border-color); 
+            border-radius: 20px; 
+            padding: 30px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); 
+        }
         .muted { color: var(--text-light); font-size: 0.95rem; }
-        .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-        .btn { display: inline-block; border: 0; cursor: pointer; border-radius: 10px; padding: 10px 14px; font-weight: 700; text-decoration: none; }
-        .btn-primary { background: var(--primary-color); color: #fff; }
-        .btn-secondary { background: #eee; color: #222; }
-        .btn-danger { background: #F44336; color: #fff; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 10px 10px; border-bottom: 1px solid var(--border-color); text-align: left; vertical-align: top; }
-        th { color: var(--text-light); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.3px; background: #fafafa; }
-        .search { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top: 10px; }
-        .search input { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); min-width: 280px; }
-        .alert { padding: 12px 14px; border-radius: 10px; margin: 12px 0; border: 1px solid; }
-        .alert-ok { background: #eafaf1; color: #1e8449; border-color: #a9dfbf; }
-        .alert-err { background: #fdecea; color: #c0392b; border-color: #f5c6cb; }
-        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 0.9rem; }
+        .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; border: 0; cursor: pointer; border-radius: 12px; padding: 10px 18px; font-weight: 700; text-decoration: none; transition: all 0.3s ease; font-size: 0.95rem; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary-color) 0%, #e64a00 100%); color: #fff; box-shadow: 0 4px 15px rgba(255,85,0,0.2); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,85,0,0.3); }
+        .btn-secondary { background: #f1f1f1; color: #333; }
+        .btn-secondary:hover { background: #e2e2e2; transform: translateY(-2px); }
+        .btn-danger { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: #fff; box-shadow: 0 4px 15px rgba(231,76,60,0.2); }
+        .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(231,76,60,0.3); }
+        .btn-icon { padding: 8px 12px; font-size: 1.1rem; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.02); border: 1px solid var(--border-color); background: white; }
+        th, td { padding: 14px 15px; border-bottom: 1px solid var(--border-color); text-align: left; vertical-align: middle; }
+        th { color: var(--dark-accent); font-size: 0.95rem; font-weight: 800; background: #fdfaf8; border-bottom: 2px solid var(--primary-color); white-space: nowrap; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover td { background-color: #fff9f5; }
+        .alert { padding: 15px 20px; border-radius: 12px; margin: 15px 0; border: 1px solid; font-weight: 600; }
+        .alert-ok { background: #eafaf1; color: #1e8449; border-color: #a9dfbf; box-shadow: 0 4px 10px rgba(30,132,73,0.1); }
+        .alert-err { background: #fdecea; color: #c0392b; border-color: #f5c6cb; box-shadow: 0 4px 10px rgba(192,57,43,0.1); }
+        .search { display:flex; gap:12px; flex-wrap:wrap; align-items:center; background: #fffaf5; padding: 16px 20px; border-radius: 12px; border: 1px solid #ffebe0; width: 100%; margin-top: 15px; }
+        .search input { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border-color); font-family: inherit; font-size: 0.95rem; outline: none; transition: border-color 0.3s; min-width: 200px; }
+        .search input:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(255,85,0,0.1); }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 0.95rem; font-weight: 500; }
     </style>
 </head>
 <body>
@@ -158,20 +145,23 @@ if ($stmt) {
             <?php endif; ?>
 
             <form class="search" method="GET">
-                <input type="number" name="user_id" value="<?php echo h($qUser); ?>" placeholder="ค้นหาด้วย user_id…">
-                <span class="muted">ตั้งแต่วันที่:</span>
-                <input type="date" name="start_date" value="<?php echo h($startDate); ?>">
-                <span class="muted">ถึงวันที่:</span>
-                <input type="date" name="end_date" value="<?php echo h($endDate); ?>">
-                <button type="submit" class="btn btn-primary">ค้นหา</button>
+                <span class="muted" style="font-weight: 700; color: var(--dark-accent);">🔍 ค้นหา:</span>
+                <input type="number" name="user_id" value="<?php echo h($qUser); ?>" placeholder="กรอกรหัส User ID…">
+                <span class="muted" style="margin-left: 10px; font-weight: 600;">ตั้งแต่วันที่:</span>
+                <input type="date" name="start_date" value="<?php echo h($startDate); ?>" style="min-width: unset;">
+                <span class="muted" style="font-weight: 600;">-</span>
+                <input type="date" name="end_date" value="<?php echo h($endDate); ?>" style="min-width: unset;">
+                <button type="submit" class="btn btn-primary" style="padding: 10px 20px;">ค้นหา</button>
                 <?php if ($userIdFilter > 0 || $startDate !== '' || $endDate !== ''): ?>
-                    <a class="btn btn-secondary" href="./bmi_records.php">ล้าง</a>
+                    <a class="btn btn-secondary" href="./bmi_records.php" style="padding: 10px 20px;">ล้างตัวกรอง</a>
                 <?php endif; ?>
             </form>
         </div>
 
-        <div class="card" style="margin-top:16px;">
-            <h2 style="margin-bottom:10px;">รายการ</h2>
+        <div class="card" style="margin-top:24px;">
+            <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px;">
+                <h2 style="margin: 0; color: var(--dark-accent); font-weight: 800; font-size: 1.8rem;">รายการบันทึก BMI</h2>
+            </div>
             <div style="overflow:auto;">
                 <table>
                     <thead>
@@ -184,12 +174,11 @@ if ($stmt) {
                             <th>ส่วนสูง/น้ำหนัก</th>
                             <th>อายุ/เพศ</th>
                             <th>เป้าหมาย kcal</th>
-                            <th>จัดการ</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php if (count($rows) === 0): ?>
-                            <tr><td colspan="9" class="muted">ไม่พบข้อมูล</td></tr>
+                            <tr><td colspan="8" class="muted">ไม่พบข้อมูล</td></tr>
                         <?php else: ?>
                             <?php foreach ($rows as $r): ?>
                                 <tr>
@@ -201,23 +190,12 @@ if ($stmt) {
                                     <td class="mono"><?php echo h((string)($r['height_cm'] ?? '')); ?> cm / <?php echo h((string)($r['weight_kg'] ?? '')); ?> kg</td>
                                     <td class="mono"><?php echo h((string)($r['age'] ?? '')); ?> / <?php echo h((string)($r['gender'] ?? '')); ?></td>
                                     <td class="mono"><?php echo h((string)($r['daily_goal_kcal'] ?? '')); ?></td>
-                                    <td>
-                                        <form method="POST" onsubmit="return confirm('ลบรายการ BMI นี้จริงไหม?');" style="display:inline;">
-                                            <input type="hidden" name="action" value="delete_record">
-                                            <input type="hidden" name="record_id" value="<?php echo (int)$r['id']; ?>">
-                                            <input type="hidden" name="user_id" value="<?php echo (int)$r['user_id']; ?>">
-                                            <button class="btn btn-danger" type="submit">ลบ</button>
-                                        </form>
-                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php endif; ?>
                     </tbody>
                 </table>
             </div>
-            <p class="muted" style="margin-top:10px;">
-                หมายเหตุ: หน้านี้ยังเน้น “ดู + ลบ” เพื่อแก้ปัญหาข้อมูลผิดพลาดได้ทันที ถ้าต้องการ “แก้ไขค่าใน record” ผมเพิ่มหน้าแก้ไขเฉพาะ record ให้ได้
-            </p>
         </div>
     </main>
 </body>

@@ -14,8 +14,8 @@ if (!$isLoggedIn) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ติดต่อเรา - CalDee</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="contact.css">
+    <link rel="stylesheet" href="styles.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="contact.css?v=<?php echo time(); ?>">
 </head>
 <body>
     <!-- Header & Navigation -->
@@ -119,7 +119,7 @@ if (!$isLoggedIn) {
             <div class="map-section">
                 <h2>ที่ตั้งของเรา</h2>
                 <div class="map-container">
-                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3875.8421234567!2d110.36!3d13.64!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTPCsDM4JzI0LjAiTiAxMTDCsDIxJzM2LjAiRQ!5e0!3m2!1sen!2sth!4v1234567890" width="100%" height="400" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    <iframe src="https://maps.google.com/maps?q=19/1%20ถ.เพชรเกษม%20แขวงหนองค้างพลู%20เขตหนองแขม%20กรุงเทพมหานคร%2010160&t=&z=15&ie=UTF8&iwloc=&output=embed" width="100%" height="400" style="border:0; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                 </div>
             </div>
         </div>

@@ -35,6 +35,12 @@ if ($name === '' || $category === '' || $servingSize === null || $servingSize <=
     exit();
 }
 
+if ($servingSize > 5000 || $calories > 10000 || $protein > 500 || $carbs > 1000 || $fat > 500 || ($fiber !== null && $fiber > 200)) {
+    echo json_encode(['success' => false, 'message' => 'ข้อมูลโภชนาการเกินขีดจำกัดที่รองรับ กรุณาระบุค่าตามความเป็นจริง'], JSON_UNESCAPED_UNICODE);
+    $conn->close();
+    exit();
+}
+
 function foodsHasColumn(mysqli $conn, string $column): bool
 {
     $safeCol = $conn->real_escape_string($column);
@@ -50,15 +56,14 @@ if (!foodsHasColumn($conn, 'user_id')) {
 }
 $hasUserIdCol = foodsHasColumn($conn, 'user_id');
 
-foreach (['serving_size', 'fiber', 'notes'] as $col) {
-    if (!foodsHasColumn($conn, $col)) {
-        echo json_encode([
-            'success' => false,
-            'message' => "โครงสร้างตาราง foods ยังไม่อัปเดต (ขาดคอลัมน์: {$col}) กรุณารันไฟล์ alter_foods_add_serving_fiber_notes.sql ใน phpMyAdmin ก่อน",
-        ], JSON_UNESCAPED_UNICODE);
-        $conn->close();
-        exit();
-    }
+if (!foodsHasColumn($conn, 'serving_size')) {
+    @$conn->query("ALTER TABLE foods ADD COLUMN serving_size DECIMAL(10,2) NOT NULL DEFAULT 100 AFTER name");
+}
+if (!foodsHasColumn($conn, 'fiber')) {
+    @$conn->query("ALTER TABLE foods ADD COLUMN fiber DECIMAL(10,2) NULL DEFAULT NULL AFTER fat");
+}
+if (!foodsHasColumn($conn, 'notes')) {
+    @$conn->query("ALTER TABLE foods ADD COLUMN notes TEXT NULL DEFAULT NULL AFTER category");
 }
 
 $userId = (int)$_SESSION['user_id'];
@@ -111,7 +116,11 @@ if ($stmt->execute()) {
         'insert_id' => $conn->insert_id
     ], JSON_UNESCAPED_UNICODE);
 } else {
-    echo json_encode(['success' => false, 'message' => $stmt->error], JSON_UNESCAPED_UNICODE);
+    $errMsg = $stmt->error;
+    if (strpos($errMsg, 'Out of range value') !== false) {
+        $errMsg = 'ค่าที่ระบุเกินขีดจำกัดที่ฐานข้อมูลรองรับ (เช่น ใส่เลขมากเกินไป)';
+    }
+    echo json_encode(['success' => false, 'message' => $errMsg], JSON_UNESCAPED_UNICODE);
 }
 
 $stmt->close();

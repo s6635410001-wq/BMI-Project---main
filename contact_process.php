@@ -23,6 +23,12 @@ if (!$hasCreatedAtCol) {
     @$conn->query("ALTER TABLE contact_messages ADD COLUMN created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP");
 }
 
+if (!cmHasColumn($conn, 'name')) @$conn->query("ALTER TABLE contact_messages ADD COLUMN name VARCHAR(255) NULL");
+if (!cmHasColumn($conn, 'email')) @$conn->query("ALTER TABLE contact_messages ADD COLUMN email VARCHAR(255) NULL");
+if (!cmHasColumn($conn, 'phone')) @$conn->query("ALTER TABLE contact_messages ADD COLUMN phone VARCHAR(20) NULL");
+if (!cmHasColumn($conn, 'subject')) @$conn->query("ALTER TABLE contact_messages ADD COLUMN subject VARCHAR(255) NULL");
+if (!cmHasColumn($conn, 'message')) @$conn->query("ALTER TABLE contact_messages ADD COLUMN message TEXT NULL");
+
 $hasUserIdCol = cmHasColumn($conn, 'user_id');
 
 $data = json_decode(file_get_contents('php://input'), true);

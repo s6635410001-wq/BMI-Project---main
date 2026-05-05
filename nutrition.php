@@ -21,9 +21,9 @@ if (!$isLoggedIn) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ข้อมูลโภชนาการ - CalDee</title>
-    <!-- โหลดไฟล์ CSS ที่ใช้สำหรับหน้าหลักและหน้าข้อมูลโภชนาการ -->
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="nutrition.css">
+    <!-- โหลดไฟล์ CSS ที่ใช้สำหรับหน้าหลักและหน้าข้อมูลโภชนาการ (พร้อมป้องกันแคช) -->
+    <link rel="stylesheet" href="styles.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="nutrition.css?v=<?php echo time(); ?>">
 </head>
 <body>
     <!-- ==============================================

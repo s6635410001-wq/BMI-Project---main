@@ -14,8 +14,9 @@ if (!$isLoggedIn) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>สร้างอาหาร - CalDee</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="create-food.css">
+    <!-- โหลดไฟล์ CSS ที่ใช้สำหรับหน้าสร้างอาหาร (พร้อมป้องกันแคช) -->
+    <link rel="stylesheet" href="styles.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="create-food.css?v=<?php echo time(); ?>">
 </head>
 <body>
     <!-- Header & Navigation -->
@@ -64,7 +65,7 @@ if (!$isLoggedIn) {
                 <!-- Form Section -->
                 <div class="form-section">
                     <h2>เพิ่มอาหารใหม่</h2>
-                    <form id="createFoodForm">
+                    <form id="createFoodForm" novalidate>
                         <div class="form-group">
                             <label for="foodName">ชื่ออาหาร *</label>
                             <input type="text" id="foodName" placeholder="เช่น ไก่ต้มสมุนไพร" required>
@@ -73,33 +74,33 @@ if (!$isLoggedIn) {
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="servingSize">ปริมาณ (กรัม) *</label>
-                                <input type="number" id="servingSize" placeholder="100" min="1" required>
+                                <input type="number" id="servingSize" placeholder="100" min="1" max="5000" required>
                             </div>
                             <div class="form-group">
                                 <label for="calories">แคลอรี่ (kcal) *</label>
-                                <input type="number" id="calories" placeholder="200" min="0" required>
+                                <input type="number" id="calories" placeholder="200" min="0" max="10000" required>
                             </div>
                         </div>
 
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="protein">โปรตีน (g) *</label>
-                                <input type="number" id="protein" placeholder="25" min="0" step="0.1" required>
+                                <input type="number" id="protein" placeholder="25" min="0" max="500" step="0.1" required>
                             </div>
                             <div class="form-group">
                                 <label for="carbs">คาร์โบไฮเดรต (g) *</label>
-                                <input type="number" id="carbs" placeholder="20" min="0" step="0.1" required>
+                                <input type="number" id="carbs" placeholder="20" min="0" max="1000" step="0.1" required>
                             </div>
                         </div>
 
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="fat">ไขมัน (g) *</label>
-                                <input type="number" id="fat" placeholder="8" min="0" step="0.1" required>
+                                <input type="number" id="fat" placeholder="8" min="0" max="500" step="0.1" required>
                             </div>
                             <div class="form-group">
                                 <label for="fiber">ใยอาหาร (g)</label>
-                                <input type="number" id="fiber" placeholder="2" min="0" step="0.1">
+                                <input type="number" id="fiber" placeholder="2" min="0" max="200" step="0.1">
                             </div>
                         </div>
 
@@ -107,7 +108,7 @@ if (!$isLoggedIn) {
                             <div class="form-group">
                                 <label for="category">หมวดหมู่ *</label>
                                 <select id="category" required>
-                                    <option value="">-- เลือกหมวดหมู่ --</option>
+                                    <option value="">เลือกหมวดหมู่</option>
                                     <option value="breakfast">อาหารเช้า</option>
                                     <option value="lunch">อาหารกลางวัน</option>
                                     <option value="dinner">อาหารเย็น</option>
@@ -155,23 +156,23 @@ if (!$isLoggedIn) {
                     <div class="daily-summary">
                         <h3>สรุปประจำวัน</h3>
                         <div class="summary-grid">
-                            <div class="summary-item">
-                                <span class="label">รวมแคลอรี่</span>
+                            <div class="summary-item total-calories">
+                                <span class="label">🔥 รวมแคลอรี่</span>
                                 <span class="value" id="totalCalories">0</span>
                                 <span class="unit">kcal</span>
                             </div>
-                            <div class="summary-item">
-                                <span class="label">โปรตีน</span>
+                            <div class="summary-item protein">
+                                <span class="label">🥩 โปรตีน</span>
                                 <span class="value" id="totalProtein">0</span>
                                 <span class="unit">g</span>
                             </div>
-                            <div class="summary-item">
-                                <span class="label">คาร์บ</span>
+                            <div class="summary-item carbs">
+                                <span class="label">🌾 คาร์บ</span>
                                 <span class="value" id="totalCarbs">0</span>
                                 <span class="unit">g</span>
                             </div>
-                            <div class="summary-item">
-                                <span class="label">ไขมัน</span>
+                            <div class="summary-item fat">
+                                <span class="label">🥑 ไขมัน</span>
                                 <span class="value" id="totalFat">0</span>
                                 <span class="unit">g</span>
                             </div>
@@ -244,6 +245,8 @@ if (!$isLoggedIn) {
     }
     </style>
 
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="create-food.js?v=<?php echo filemtime(__DIR__ . '/create-food.js'); ?>"></script>
 </body>
 </html>

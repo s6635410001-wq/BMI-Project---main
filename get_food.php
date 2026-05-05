@@ -12,6 +12,20 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $user_id = (int)$_SESSION['user_id'];
+
+function foodsHasColumn(mysqli $conn, string $column): bool
+{
+    $safeCol = $conn->real_escape_string($column);
+    $res = $conn->query("SHOW COLUMNS FROM foods LIKE '{$safeCol}'");
+    if (!$res) return false;
+    return $res->num_rows > 0;
+}
+
+if (!foodsHasColumn($conn, 'user_id')) {
+    @$conn->query("ALTER TABLE foods ADD COLUMN user_id INT NULL");
+    @$conn->query("ALTER TABLE foods ADD INDEX idx_foods_user_id (user_id)");
+}
+
 $sql = "SELECT * FROM foods WHERE user_id = ? ORDER BY created_at DESC";
 $stmt = $conn->prepare($sql);
 
@@ -25,15 +39,6 @@ if ($stmt) {
         $foods[] = $row;
     }
     $stmt->close();
-} else {
-    // Fallback in case user_id column doesn't exist
-    $sql = "SELECT * FROM foods ORDER BY created_at DESC";
-    $result = $conn->query($sql);
-    if ($result) {
-        while ($row = $result->fetch_assoc()) {
-            $foods[] = $row;
-        }
-    }
 }
 
 $json = json_encode($foods, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);

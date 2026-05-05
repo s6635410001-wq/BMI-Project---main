@@ -102,6 +102,17 @@ $stmt->bind_param("ssss", $name, $email, $hashedPassword, $phone);
 
 // 4.3 สั่งรันคำสั่ง SQL
 if ($stmt->execute()) {
+    $newUserId = (int)$conn->insert_id;
+    require_once __DIR__ . '/lib/audit_log.php';
+    auditLog($conn, [
+        'actor_user_id' => $newUserId,
+        'actor_role' => 'user',
+        'target_user_id' => $newUserId,
+        'action' => 'user.register',
+        'entity' => 'users',
+        'entity_id' => $newUserId,
+        'details' => ['email' => $email]
+    ]);
     // ถ้าบันทึกสำเร็จ ให้กลับไปหน้า register.php พร้อมแนบ success=1 เพื่อแสดงกล่องข้อความสีเขียว
     header("Location: register.php?success=1");
 } else {

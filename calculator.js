@@ -631,14 +631,48 @@ function calculateHealth() {
     const goal = document.getElementById('goal').value;
 
     if (!birthYear || !birthMonth || !birthDay || !gender || !height || !weight || !activity || !goal) {
-        alert('กรุณากรอกข้อมูลให้ครบถ้วน');
+        Swal.fire({
+            title: 'ใส่ข้อมูลไม่ครบถ้วน',
+            text: 'กรุณากรอกข้อมูลให้ครบถ้วนก่อนคำนวณ',
+            icon: 'warning',
+            confirmButtonText: 'ตกลง',
+            confirmButtonColor: '#ff5500'
+        });
         return;
+    }
+
+    if (height < 50 || height > 250) { 
+        Swal.fire({
+            title: 'ข้อมูลดูเกินความจริง',
+            text: 'กรุณาระบุส่วนสูงให้อยู่ระหว่าง 50 - 250 ซม.',
+            icon: 'warning',
+            confirmButtonText: 'แก้ไขข้อมูล',
+            confirmButtonColor: '#ff5500'
+        });
+        return; 
+    }
+    
+    if (weight < 20 || weight > 300) { 
+        Swal.fire({
+            title: 'ข้อมูลดูเกินความจริง',
+            text: 'กรุณาระบุน้ำหนักให้อยู่ระหว่าง 20 - 300 กก.',
+            icon: 'warning',
+            confirmButtonText: 'แก้ไขข้อมูล',
+            confirmButtonColor: '#ff5500'
+        });
+        return; 
     }
 
     const age = calculateAgeFromBirthDate(birthYear, birthMonth, birthDay);
 
     if (age < 1 || age > 150) {
-        alert('กรุณาเลือกวันเดือนปีเกิดที่ถูกต้อง');
+        Swal.fire({
+            title: 'ข้อมูลดูเกินความจริง',
+            text: 'กรุณาเลือกวันเดือนปีเกิดที่ถูกต้อง (อายุควรอยู่ระหว่าง 1-150 ปี)',
+            icon: 'warning',
+            confirmButtonText: 'แก้ไขข้อมูล',
+            confirmButtonColor: '#ff5500'
+        });
         return;
     }
 
@@ -732,6 +766,41 @@ function calculateHealth() {
     document.getElementById('weight').value = '';
     document.getElementById('activity').value = '';
     document.getElementById('goal').value = '';
+
+    // แสดง Popup แนะนำเพิ่มเติม
+    let popupTitle = '';
+    let popupText = '';
+    let popupIcon = '';
+
+    if (bmiStatus.status === 'อ้วน') {
+        popupTitle = 'คำเตือน: น้ำหนักอยู่ในเกณฑ์อ้วน';
+        popupText = 'BMI ของคุณอยู่ที่ ' + bmi + ' ซึ่งมีความเสี่ยงต่อสุขภาพ ควรเริ่มลดการทานของหวาน ของทอด และเริ่มออกกำลังกายอย่างสม่ำเสมอเพื่อสุขภาพที่ดีขึ้นครับ';
+        popupIcon = 'warning';
+    } else if (bmiStatus.status === 'น้ำหนักเกิน') {
+        popupTitle = 'คำเตือน: น้ำหนักเกินเกณฑ์มาตรฐาน';
+        popupText = 'BMI ของคุณอยู่ที่ ' + bmi + ' ควรควบคุมปริมาณอาหารให้พอดี และเพิ่มการทำคาร์ดิโอ เช่น วิ่ง หรือ ปั่นจักรยาน เพื่อลดไขมันส่วนเกินครับ';
+        popupIcon = 'info';
+    } else if (bmiStatus.status === 'น้ำหนักปกติ') {
+        popupTitle = 'ยอดเยี่ยม: น้ำหนักอยู่ในเกณฑ์ปกติ';
+        popupText = 'BMI ของคุณอยู่ที่ ' + bmi + ' รักษาสมดุลการกินและการออกกำลังกายแบบนี้ต่อไป ร่างกายของคุณอยู่ในสภาวะที่ดีมากครับ!';
+        popupIcon = 'success';
+    } else { // น้ำหนักน้อย
+        popupTitle = 'คำแนะนำ: น้ำหนักน้อยกว่าเกณฑ์';
+        popupText = 'BMI ของคุณอยู่ที่ ' + bmi + ' ควรเพิ่มการทานอาหารที่มีโปรตีน แคลอรี่ที่ดี รวมถึงเวทเทรนนิ่งเพื่อเพิ่มมวลกล้ามเนื้อครับ';
+        popupIcon = 'info';
+    }
+
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: popupTitle,
+            text: popupText,
+            icon: popupIcon,
+            confirmButtonText: 'รับทราบ',
+            confirmButtonColor: '#ff5500'
+        });
+    } else {
+        alert(popupTitle + '\n\n' + popupText);
+    }
 }
 
 // ฟังก์ชันแสดงสารอาหารที่ขาด โดยวิเคราะห์จากข้อมูลส่วนบุคคล

@@ -19,7 +19,8 @@ if ($id <= 0) {
     exit();
 }
 
-$stmt = $conn->prepare("DELETE FROM foods WHERE id = ?");
+$userId = (int)$_SESSION['user_id'];
+$stmt = $conn->prepare("DELETE FROM foods WHERE id = ? AND user_id = ?");
 
 if (!$stmt) {
     echo "error: " . $conn->error;
@@ -27,7 +28,7 @@ if (!$stmt) {
     exit();
 }
 
-$stmt->bind_param("i", $id);
+$stmt->bind_param("ii", $id, $userId);
 
 if ($stmt->execute()) {
     auditLog($conn, [

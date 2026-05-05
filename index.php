@@ -21,9 +21,9 @@ if (!$isLoggedIn) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CalDee - คำนวณแคลอรี่และวางแผนอาหาร</title>
-    <!-- โหลดไฟล์ CSS ที่ใช้สำหรับหน้าหลักและหน้าข้อมูลโภชนาการ -->
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="nutrition.css">
+    <!-- โหลดไฟล์ CSS ที่ใช้สำหรับหน้าหลักและหน้าข้อมูลโภชนาการ (พร้อมป้องกันแคช) -->
+    <link rel="stylesheet" href="styles.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="nutrition.css?v=<?php echo time(); ?>">
 </head>
 <body>
     <!-- ==============================================
@@ -164,28 +164,13 @@ if (!$isLoggedIn) {
         /* จัดโครงสร้างตาราง (Grid) ให้การ์ดสามารถปรับขนาดอัตโนมัติ 
            หากมีพื้นที่พอ 1 แถวใส่การ์ดกว้างสุด 300px หรือถ้าจอเล็กก็เรียงลงมาตามความกว้าง */
         .popular-items .nutrition-grid {
-            grid-template-columns: repeat(auto-fit, minmax(240px, 300px));
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2.5rem;
             justify-content: center;
         }
-        /* กำหนดขนาดภาพและปรับฟอนต์ให้พอดีกับการ์ดในหน้าแรก */
+        /* กำหนดขนาดภาพในหน้าแรก */
         .popular-items .nutrition-img-header {
-            height: 150px;
-        }
-        .popular-items .nutrition-item-name {
-            font-size: 1.1rem;
-        }
-        .popular-items .nutrition-item-category {
-            font-size: 0.95rem;
-        }
-        .popular-items .nutrition-item-content {
-            padding: 1rem 1.2rem;
-        }
-        .popular-items .nutrition-item-info label {
-            font-size: 0.8rem;
-        }
-        .popular-items .nutrition-item-info value,
-        .popular-items .nutrition-item-info span {
-            font-size: 0.85rem;
+            height: 160px;
         }
     </style>
     

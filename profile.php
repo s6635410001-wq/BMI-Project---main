@@ -51,7 +51,7 @@ $conn->close();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profile - CalDee</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=<?php echo time(); ?>">
     <style>
         .profile-container {
             max-width: 1000px;
@@ -67,7 +67,7 @@ $conn->close();
             background: linear-gradient(135deg, #ff5500 0%, #200404 100%);
             color: white;
             padding: 3rem;
-            border-radius: 15px;
+            border-radius: 20px;
             box-shadow: 0 10px 30px rgba(255, 85, 0, 0.2);
             margin-bottom: 3rem;
             position: relative;
@@ -122,30 +122,21 @@ $conn->close();
         }
 
         .stat-card {
-            background: white;
-            border-radius: 15px;
-            padding: 2rem;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            background: linear-gradient(to bottom, #ffffff 0%, #fefcfb 100%);
+            border-radius: 20px;
+            padding: 2.5rem 1.5rem;
+            box-shadow: var(--shadow-sm);
             text-align: center;
             position: relative;
             overflow: hidden;
-            transition: transform 0.3s ease;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
             border: 1px solid var(--border-color);
+            border-top: 5px solid var(--primary-color);
         }
         
         .stat-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 25px rgba(255, 85, 0, 0.1);
-        }
-
-        .stat-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 4px;
-            background: var(--primary-color);
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-md);
         }
 
         .stat-icon {
@@ -163,7 +154,7 @@ $conn->close();
         .stat-value {
             font-size: 2.5rem;
             font-weight: 800;
-            color: var(--text-dark);
+            color: var(--dark-accent);
             margin-bottom: 0.5rem;
         }
 
@@ -174,10 +165,10 @@ $conn->close();
         }
 
         .recent-activity {
-            background: white;
-            border-radius: 15px;
+            background: linear-gradient(to bottom, #ffffff 0%, #fefcfb 100%);
+            border-radius: 20px;
             padding: 2.5rem;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            box-shadow: var(--shadow-sm);
             border: 1px solid var(--border-color);
         }
 
@@ -192,30 +183,38 @@ $conn->close();
 
         .activity-table {
             width: 100%;
-            border-collapse: collapse;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+            border: 1px solid var(--border-color);
         }
 
         .activity-table th, .activity-table td {
-            padding: 1.2rem 1rem;
+            padding: 1.2rem 1.5rem;
             text-align: left;
             border-bottom: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            color: var(--text-dark);
         }
 
         .activity-table th {
-            color: var(--text-light);
-            font-weight: 600;
-            background: #fdfdfd;
-            text-transform: uppercase;
-            font-size: 0.9rem;
+            color: var(--dark-accent);
+            font-weight: 800;
+            background: #fdfaf8;
+            font-size: 0.95rem;
             letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--primary-color);
         }
 
         .activity-table tr:last-child td {
             border-bottom: none;
         }
 
-        .activity-table tr:hover td {
-            background: #fffafa;
+        .activity-table tbody tr:hover td {
+            background-color: #fff9f5;
         }
 
         .trend-up { color: #e74c3c; font-weight: bold; }
@@ -295,7 +294,7 @@ $conn->close();
                 </div>
                 <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
                 <div style="margin-top: 15px;">
-                    <a href="admin/dashboard.php" style="display: inline-block; padding: 8px 20px; background-color: rgba(0,0,0,0.3); color: #fff; text-decoration: none; border-radius: 20px; font-size: 0.95rem; font-weight: 600; border: 1px solid rgba(255,255,255,0.3); transition: background-color 0.3s;" onmouseover="this.style.backgroundColor='rgba(0,0,0,0.5)'" onmouseout="this.style.backgroundColor='rgba(0,0,0,0.3)'">
+                    <a href="admin/dashboard.php" style="display: inline-block; padding: 10px 24px; background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.2) 100%); color: #fff; text-decoration: none; border-radius: 999px; font-size: 0.95rem; font-weight: 700; border: 1px solid rgba(255,255,255,0.4); backdrop-filter: blur(5px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: all 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.25)'; this.style.transform='translateY(-2px)';" onmouseout="this.style.background='linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.2) 100%)'; this.style.transform='translateY(0)';">
                         🛡️ จัดการระบบ (Admin Dashboard)
                     </a>
                 </div>
@@ -306,30 +305,30 @@ $conn->close();
         <!-- Statistics Grid -->
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-icon">⚖️</div>
-                <div class="stat-title">ค่าเฉลี่ย BMI ของคุณ</div>
-                <div class="stat-value"><?php echo number_format($avgBmi, 1); ?></div>
-                <div class="stat-desc">จากประวัติสถิติทั้งหมด <?php echo $countBmi; ?> ครั้ง</div>
+                <div style="width: 70px; height: 70px; border-radius: 50%; background: #f5eef8; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; margin: 0 auto 1.5rem auto; box-shadow: 0 4px 10px rgba(155, 89, 182, 0.2);">⚖️</div>
+                <div class="stat-title" style="font-weight: 700; color: var(--dark-accent); font-size: 1.15rem; margin-bottom: 0.5rem;">ค่าเฉลี่ย BMI ของคุณ</div>
+                <div class="stat-value" style="font-size: 3rem; color: transparent; background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%); -webkit-background-clip: text; background-clip: text; display: inline-block; font-weight: 800; margin-bottom: 0.8rem;"><?php echo number_format($avgBmi, 1); ?></div>
+                <div class="stat-desc" style="font-size: 0.95rem; color: var(--text-light); margin-top: 0.5rem;">จากประวัติสถิติทั้งหมด <strong style="color: var(--dark-accent);"><?php echo $countBmi; ?></strong> ครั้ง</div>
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon">🏃‍♂️</div>
-                <div class="stat-title">สรุปการเปลี่ยนแปลงของมวลร่างกาย</div>
-                <div class="stat-value <?php echo $weightChange > 0 ? 'trend-up' : ($weightChange < 0 ? 'trend-down' : 'trend-neutral'); ?>">
+                <div style="width: 70px; height: 70px; border-radius: 50%; background: #ebf5fb; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; margin: 0 auto 1.5rem auto; box-shadow: 0 4px 10px rgba(52, 152, 219, 0.2);">🏃‍♂️</div>
+                <div class="stat-title" style="font-weight: 700; color: var(--dark-accent); font-size: 1.15rem; margin-bottom: 0.5rem;">สรุปการเปลี่ยนแปลงของมวลร่างกาย</div>
+                <div class="stat-value <?php echo $weightChange > 0 ? 'trend-up' : ($weightChange < 0 ? 'trend-down' : 'trend-neutral'); ?>" style="font-size: 3rem; display: inline-block; font-weight: 800; margin-bottom: 0.8rem;">
                     <?php 
                         if ($weightChange > 0) {
-                            echo '+' . number_format($weightChange, 1) . ' kg';
+                            echo '+' . number_format($weightChange, 1) . ' <span style="font-size:1.2rem; font-weight:700;">kg</span>';
                         } elseif ($weightChange < 0) {
-                            echo number_format($weightChange, 1) . ' kg';
+                            echo number_format($weightChange, 1) . ' <span style="font-size:1.2rem; font-weight:700;">kg</span>';
                         } else {
-                            echo '0 kg';
+                            echo '0 <span style="font-size:1.2rem; font-weight:700;">kg</span>';
                         }
                     ?>
                 </div>
-                <div class="stat-desc">
+                <div class="stat-desc" style="font-size: 0.95rem; color: var(--text-light); line-height: 1.6; margin-top: 0.5rem;">
                     <?php if ($firstRecord && $latestRecord): ?>
-                        น้ำหนักตอนเริ่มต้น: <strong><?php echo number_format($firstRecord['weight_kg'], 1); ?> kg</strong><br>
-                        น้ำหนักล่าสุด: <strong><?php echo number_format($latestRecord['weight_kg'], 1); ?> kg</strong>
+                        น้ำหนักตอนเริ่มต้น: <strong style="color: var(--dark-accent);"><?php echo number_format($firstRecord['weight_kg'], 1); ?> kg</strong><br>
+                        น้ำหนักล่าสุด: <strong style="color: var(--dark-accent);"><?php echo number_format($latestRecord['weight_kg'], 1); ?> kg</strong>
                     <?php else: ?>
                         ยังไม่มีข้อมูลสถิติ
                     <?php endif; ?>
@@ -337,47 +336,64 @@ $conn->close();
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon">🔥</div>
-                <div class="stat-title">TDEE ล่าสุด</div>
-                <div class="stat-value">
-                    <?php echo $latestRecord ? number_format($latestRecord['tdee'], 0) : '-'; ?> <span style="font-size:1.2rem; font-weight:normal;">kcal</span>
+                <div style="width: 70px; height: 70px; border-radius: 50%; background: #fff4e5; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; margin: 0 auto 1.5rem auto; box-shadow: 0 4px 10px rgba(243, 156, 18, 0.2);">🔥</div>
+                <div class="stat-title" style="font-weight: 700; color: var(--dark-accent); font-size: 1.15rem; margin-bottom: 0.5rem;">TDEE ล่าสุด</div>
+                <div class="stat-value" style="font-size: 3rem; color: transparent; background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%); -webkit-background-clip: text; background-clip: text; display: inline-block; font-weight: 800; margin-bottom: 0.8rem;">
+                    <?php echo $latestRecord ? number_format($latestRecord['tdee'], 0) : '-'; ?> 
+                    <?php if($latestRecord): ?>
+                        <span style="font-size:1.2rem; font-weight:700; color: var(--text-light); vertical-align: middle;">kcal</span>
+                    <?php endif; ?>
                 </div>
-                <div class="stat-desc">พลังงานที่ร่างกายใช้เบื้องต้นในแต่ละวัน</div>
+                <div class="stat-desc" style="font-size: 0.95rem; color: var(--text-light); margin-top: 0.5rem;">พลังงานที่ร่างกายใช้เบื้องต้นในแต่ละวัน</div>
             </div>
         </div>
 
         <!-- Daily Macros & Health Score Section -->
-        <h2 style="margin-bottom: 1.5rem; font-size: 1.8rem; color: var(--text-dark);">🍳 เป้าหมายพลังงานและสารอาหารวันนี้</h2>
+        <!-- Daily Macros & Health Score Section -->
+        <h2 style="margin-bottom: 2rem; font-size: 1.8rem; color: var(--dark-accent); font-weight: 800; display: flex; align-items: center; gap: 10px;">
+            <div style="background: linear-gradient(135deg, #ff5500 0%, #e64a00 100%); color: white; width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 10px rgba(255,85,0,0.3);">🍳</div>
+            เป้าหมายพลังงานและสารอาหารวันนี้
+        </h2>
         <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
-            <div class="stat-card" style="border-top: 4px solid #f39c12;">
-                <div class="stat-icon">🎯</div>
-                <div class="stat-title">แคลอรี่เป้าหมาย</div>
-                <div class="stat-value" style="font-size: 2rem;"><?php echo $latestRecord ? number_format($latestRecord['daily_goal_kcal'], 0) : '0'; ?> <span style="font-size:1rem; font-weight:normal;">kcal</span></div>
-                <div class="stat-desc">พลังงานที่ควรได้รับตามเป้าหมาย</div>
+            
+            <div class="stat-card" style="border-top: 5px solid #f39c12;">
+                <div style="width: 60px; height: 60px; border-radius: 50%; background: #fff4e5; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.2rem auto; box-shadow: 0 4px 10px rgba(243, 156, 18, 0.2);">🎯</div>
+                <div class="stat-title" style="font-weight: 700; color: var(--dark-accent); font-size: 1.1rem;">แคลอรี่เป้าหมาย</div>
+                <div class="stat-value" style="font-size: 2.2rem; color: transparent; background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%); -webkit-background-clip: text; background-clip: text; display: inline-block; font-weight: 800; margin-bottom: 0.5rem;"><?php echo $latestRecord ? number_format($latestRecord['daily_goal_kcal'], 0) : '0'; ?></div>
+                <span style="font-size:1rem; font-weight:700; color: var(--text-light); margin-left: 5px;">kcal</span>
+                <div class="stat-desc" style="font-size: 0.95rem; color: var(--text-light); margin-top: 0.5rem;">พลังงานที่ควรได้รับตามเป้าหมาย</div>
             </div>
-            <div class="stat-card" style="border-top: 4px solid #e74c3c;">
-                <div class="stat-icon">🥩</div>
-                <div class="stat-title">โปรตีน</div>
-                <div class="stat-value" style="font-size: 2rem;"><?php echo $latestRecord ? number_format($latestRecord['protein_g'], 1) : '0'; ?> <span style="font-size:1rem; font-weight:normal;">g</span></div>
-                <div class="stat-desc">สร้างและซ่อมแซมกล้ามเนื้อ</div>
+
+            <div class="stat-card" style="border-top: 5px solid #e74c3c;">
+                <div style="width: 60px; height: 60px; border-radius: 50%; background: #fdecea; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.2rem auto; box-shadow: 0 4px 10px rgba(231, 76, 60, 0.2);">🥩</div>
+                <div class="stat-title" style="font-weight: 700; color: var(--dark-accent); font-size: 1.1rem;">โปรตีน</div>
+                <div class="stat-value" style="font-size: 2.2rem; color: transparent; background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); -webkit-background-clip: text; background-clip: text; display: inline-block; font-weight: 800; margin-bottom: 0.5rem;"><?php echo $latestRecord ? number_format($latestRecord['protein_g'], 1) : '0'; ?></div>
+                <span style="font-size:1rem; font-weight:700; color: var(--text-light); margin-left: 5px;">g</span>
+                <div class="stat-desc" style="font-size: 0.95rem; color: var(--text-light); margin-top: 0.5rem;">สร้างและซ่อมแซมกล้ามเนื้อ</div>
             </div>
-            <div class="stat-card" style="border-top: 4px solid #3498db;">
-                <div class="stat-icon">🍚</div>
-                <div class="stat-title">คาร์บ</div>
-                <div class="stat-value" style="font-size: 2rem;"><?php echo $latestRecord ? number_format($latestRecord['carbs_g'], 1) : '0'; ?> <span style="font-size:1rem; font-weight:normal;">g</span></div>
-                <div class="stat-desc">พลังงานหลักของร่างกาย</div>
+
+            <div class="stat-card" style="border-top: 5px solid #3498db;">
+                <div style="width: 60px; height: 60px; border-radius: 50%; background: #ebf5fb; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.2rem auto; box-shadow: 0 4px 10px rgba(52, 152, 219, 0.2);">🍚</div>
+                <div class="stat-title" style="font-weight: 700; color: var(--dark-accent); font-size: 1.1rem;">คาร์บ</div>
+                <div class="stat-value" style="font-size: 2.2rem; color: transparent; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); -webkit-background-clip: text; background-clip: text; display: inline-block; font-weight: 800; margin-bottom: 0.5rem;"><?php echo $latestRecord ? number_format($latestRecord['carbs_g'], 1) : '0'; ?></div>
+                <span style="font-size:1rem; font-weight:700; color: var(--text-light); margin-left: 5px;">g</span>
+                <div class="stat-desc" style="font-size: 0.95rem; color: var(--text-light); margin-top: 0.5rem;">พลังงานหลักของร่างกาย</div>
             </div>
-            <div class="stat-card" style="border-top: 4px solid #f1c40f;">
-                <div class="stat-icon">🥑</div>
-                <div class="stat-title">ไขมันดี</div>
-                <div class="stat-value" style="font-size: 2rem;"><?php echo $latestRecord ? number_format($latestRecord['fat_g'], 1) : '0'; ?> <span style="font-size:1rem; font-weight:normal;">g</span></div>
-                <div class="stat-desc">รักษาสมดุลฮอร์โมน</div>
+
+            <div class="stat-card" style="border-top: 5px solid #2ecc71;">
+                <div style="width: 60px; height: 60px; border-radius: 50%; background: #eafaf1; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.2rem auto; box-shadow: 0 4px 10px rgba(46, 204, 113, 0.2);">🥑</div>
+                <div class="stat-title" style="font-weight: 700; color: var(--dark-accent); font-size: 1.1rem;">ไขมันดี</div>
+                <div class="stat-value" style="font-size: 2.2rem; color: transparent; background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%); -webkit-background-clip: text; background-clip: text; display: inline-block; font-weight: 800; margin-bottom: 0.5rem;"><?php echo $latestRecord ? number_format($latestRecord['fat_g'], 1) : '0'; ?></div>
+                <span style="font-size:1rem; font-weight:700; color: var(--text-light); margin-left: 5px;">g</span>
+                <div class="stat-desc" style="font-size: 0.95rem; color: var(--text-light); margin-top: 0.5rem;">รักษาสมดุลฮอร์โมน</div>
             </div>
-            <div class="stat-card" style="border-top: 4px solid #2ecc71;">
-                <div class="stat-icon">💯</div>
-                <div class="stat-title">คะแนนสุขภาพ</div>
-                <div class="stat-value" style="font-size: 2rem; color: #2ecc71;"><?php echo $latestRecord ? (int)$latestRecord['health_score'] : '0'; ?> <span style="font-size:1rem; font-weight:normal; color:#var(--text-dark);">/ 100</span></div>
-                <div class="stat-desc">ประเมินจาก BMI และ BMR</div>
+
+            <div class="stat-card" style="border-top: 5px solid #9b59b6;">
+                <div style="width: 60px; height: 60px; border-radius: 50%; background: #f5eef8; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.2rem auto; box-shadow: 0 4px 10px rgba(155, 89, 182, 0.2);">💯</div>
+                <div class="stat-title" style="font-weight: 700; color: var(--dark-accent); font-size: 1.1rem;">คะแนนสุขภาพ</div>
+                <div class="stat-value" style="font-size: 2.2rem; color: transparent; background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%); -webkit-background-clip: text; background-clip: text; display: inline-block; font-weight: 800; margin-bottom: 0.5rem;"><?php echo $latestRecord ? (int)$latestRecord['health_score'] : '0'; ?></div>
+                <span style="font-size:1rem; font-weight:700; color: var(--text-light); margin-left: 5px;">/ 100</span>
+                <div class="stat-desc" style="font-size: 0.95rem; color: var(--text-light); margin-top: 0.5rem;">ประเมินจาก BMI และ BMR</div>
             </div>
         </div>
 
@@ -407,6 +423,7 @@ $conn->close();
                     <thead>
                         <tr>
                             <th>วันที่และเวลา</th>
+                            <th>ส่วนสูง (cm)</th>
                             <th>น้ำหนัก (kg)</th>
                             <th>BMI</th>
                             <th>สถานะ BMI</th>
@@ -539,6 +556,7 @@ $conn->close();
                     tbody.innerHTML = recentRecords.map(rec => `
                         <tr>
                             <td>${formatDate(rec.calculated_at)}</td>
+                            <td><strong>${parseFloat(rec.height_cm).toFixed(1)}</strong></td>
                             <td><strong>${parseFloat(rec.weight_kg).toFixed(1)}</strong></td>
                             <td>${parseFloat(rec.bmi).toFixed(1)}</td>
                             <td>

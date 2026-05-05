@@ -71,10 +71,52 @@ function addFoodItem(event) {
     const notesRaw = document.getElementById('notes').value;
     const notes = notesRaw.trim() === '' ? null : notesRaw.trim();
 
-    if (!foodName.trim() || !category || !mealDate || servingSize <= 0) {
-        alert('กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วน');
+    const showWarning = (msg) => {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'ข้อมูลไม่ถูกต้อง',
+                text: msg,
+                icon: 'warning',
+                confirmButtonText: 'ตกลง',
+                confirmButtonColor: '#ff5500'
+            });
+        } else {
+            alert(msg);
+        }
+    };
+
+    const servingSizeRaw = document.getElementById('servingSize').value;
+    const caloriesRaw = document.getElementById('calories').value;
+    const proteinRaw = document.getElementById('protein').value;
+    const carbsRaw = document.getElementById('carbs').value;
+    const fatRaw = document.getElementById('fat').value;
+
+    let missingFields = [];
+    if (!foodName.trim()) missingFields.push('ชื่ออาหาร');
+    if (servingSizeRaw === '') missingFields.push('ปริมาณ (กรัม)');
+    if (caloriesRaw === '') missingFields.push('แคลอรี่');
+    if (proteinRaw === '') missingFields.push('โปรตีน');
+    if (carbsRaw === '') missingFields.push('คาร์โบไฮเดรต');
+    if (fatRaw === '') missingFields.push('ไขมัน');
+    if (!category) missingFields.push('หมวดหมู่');
+    if (!mealDate) missingFields.push('วันที่');
+
+    if (missingFields.length > 0) {
+        showWarning('ใส่ข้อมูลไม่ครบถ้วน ขาดข้อมูล: ' + missingFields.join(', '));
         return;
     }
+
+    if (servingSize <= 0) {
+        showWarning('ปริมาณอาหารต้องมากกว่า 0');
+        return;
+    }
+
+    if (servingSize > 5000) { showWarning('ปริมาณอาหารไม่ควรเกิน 5,000 กรัม (5 กก.)'); return; }
+    if (calories > 10000) { showWarning('แคลอรี่ไม่ควรเกิน 10,000 kcal ต่อมื้อ'); return; }
+    if (protein > 500) { showWarning('โปรตีนไม่ควรเกิน 500 กรัม'); return; }
+    if (carbs > 1000) { showWarning('คาร์โบไฮเดรตไม่ควรเกิน 1,000 กรัม'); return; }
+    if (fat > 500) { showWarning('ไขมันไม่ควรเกิน 500 กรัม'); return; }
+    if (fiber > 200) { showWarning('ใยอาหารไม่ควรเกิน 200 กรัม'); return; }
 
     const foodData = {
         name: foodName,

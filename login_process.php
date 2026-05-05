@@ -49,6 +49,15 @@ if ($result->num_rows > 0) {
         // ==========================================
         // ส่วนที่ 3: แยกเส้นทางการเปลี่ยนหน้าเว็บ (Redirect)
         // ==========================================
+
+        require_once __DIR__ . '/lib/audit_log.php';
+        auditLog($conn, [
+            'actor_user_id' => $user['id'],
+            'actor_role' => $user['role'],
+            'target_user_id' => $user['id'],
+            'action' => 'auth.login',
+        ]);
+
         // ตรวจสอบสิทธิ์ผู้ใช้ ถ้าเป็นแอดมินให้ไปหน้าหลังบ้าน ถ้าเป็นผู้ใช้ทั่วไปให้ไปหน้าหลัก
         if ($user['role'] == 'admin') {
             header('Location: admin/dashboard.php');

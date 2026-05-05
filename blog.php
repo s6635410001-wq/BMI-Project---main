@@ -21,9 +21,9 @@ if (!$isLoggedIn) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>บทความ - CalDee</title>
-    <!-- โหลดไฟล์ CSS ที่ใช้สำหรับหน้าหลักและหน้า blog -->
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="blog.css">
+    <!-- โหลดไฟล์ CSS ที่ใช้สำหรับหน้าหลักและหน้า blog (พร้อมป้องกันแคช) -->
+    <link rel="stylesheet" href="styles.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="blog.css?v=<?php echo time(); ?>">
 </head>
 <body>
     <!-- ==============================================

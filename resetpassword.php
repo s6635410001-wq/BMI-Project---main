@@ -69,6 +69,15 @@ if (!$stmt) die("Prepare failed: " . $conn->error);
     $histStmt->execute();
     $histStmt->close();
 
+            require_once __DIR__ . '/lib/audit_log.php';
+            auditLog($conn, [
+                'actor_user_id' => $user['id'],
+                'target_user_id' => $user['id'],
+                'action' => 'user.password_reset',
+                'entity' => 'users',
+                'entity_id' => $user['id']
+            ]);
+
             $message = 'เปลี่ยนรหัสผ่านสำเร็จ!';
             $message_type = 'success';
             $valid_token = false;
@@ -107,6 +116,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $mode === 'request') {
             $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
             $basePath = rtrim(dirname($_SERVER['PHP_SELF']), '/\\');
             $reset_link = $scheme . '://' . $host . $basePath . '/resetpassword.php?token=' . urlencode($newToken);
+
+            require_once __DIR__ . '/lib/audit_log.php';
+            auditLog($conn, [
+                'actor_user_id' => $user['id'],
+                'target_user_id' => $user['id'],
+                'action' => 'user.password_reset_request',
+                'entity' => 'users',
+                'entity_id' => $user['id']
+            ]);
 
             $message = 'สร้างลิงก์รีเซ็ตรหัสผ่านเรียบร้อยแล้ว';
             $message_type = 'success';
